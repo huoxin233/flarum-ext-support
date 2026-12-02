@@ -1,3 +1,4 @@
+import app from 'flarum/forum/app';
 import { readForumAttribute } from './helpers';
 
 function isAdmin(): boolean {

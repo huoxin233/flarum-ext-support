@@ -2,9 +2,7 @@
   "extends": "flarum-tsconfig",
   "include": ["src/**/*", "../vendor/*/*/js/dist-typings/@types/**/*"],
   "compilerOptions": {
-    // TypeScript 7 removed flarum-tsconfig's `moduleResolution: "Node"`.
-    "module": "esnext",
-    "moduleResolution": "bundler",
+    "baseUrl": ".",
     "paths": {
       "flarum/*": ["../vendor/flarum/core/js/dist-typings/*"]
     }

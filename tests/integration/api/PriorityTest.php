@@ -12,7 +12,6 @@ namespace LinkRobins\Support\Tests\integration\api;
 use Carbon\Carbon;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
-use PHPUnit\Framework\Attributes\Test;
 
 /**
  * Priority is staff triage: staff set it and see urgent work first; members
@@ -81,13 +80,13 @@ class PriorityTest extends TestCase
         );
     }
 
-    #[Test]
+    /** @test */
     public function tickets_start_as_normal(): void
     {
         $this->assertEquals(['normal', 'normal', 'normal'], array_column($this->listAs(3), 'priority'));
     }
 
-    #[Test]
+    /** @test */
     public function staff_lists_put_urgent_first_and_low_last_keeping_activity_order_within(): void
     {
         $this->assertEquals(200, $this->setPriority(3, 3, 'urgent'));
@@ -96,7 +95,7 @@ class PriorityTest extends TestCase
         $this->assertEquals([3, 2, 1], array_column($this->listAs(3), 'id'));
     }
 
-    #[Test]
+    /** @test */
     public function an_unknown_priority_is_ignored(): void
     {
         $this->setPriority(3, 1, 'critical');
@@ -104,7 +103,7 @@ class PriorityTest extends TestCase
         $this->assertEquals('normal', $this->database()->table('linkrobins_support_tickets')->where('id', 1)->value('priority'));
     }
 
-    #[Test]
+    /** @test */
     public function members_never_see_priority_or_the_reordering(): void
     {
         $this->setPriority(3, 3, 'urgent');
@@ -114,7 +113,7 @@ class PriorityTest extends TestCase
         $this->assertEquals([null, null, null], array_column($list, 'priority'));
     }
 
-    #[Test]
+    /** @test */
     public function a_member_cannot_set_priority(): void
     {
         $this->setPriority(2, 1, 'urgent');

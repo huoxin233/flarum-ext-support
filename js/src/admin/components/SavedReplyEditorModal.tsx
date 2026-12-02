@@ -1,14 +1,9 @@
 import app from 'flarum/admin/app';
-import FormModal from 'flarum/common/components/FormModal';
-import Form from 'flarum/common/components/Form';
+import Modal from 'flarum/common/components/Modal';
 import Button from 'flarum/common/components/Button';
 import extractText from 'flarum/common/utils/extractText';
 
-/**
- * Create or edit a saved reply. Same shape as the category editor: a real
- * form, Form-wrapped fields, Save and Delete in the controls row.
- */
-export default class SavedReplyEditorModal extends FormModal<any> {
+export default class SavedReplyEditorModal extends Modal<any> {
   reply: any = null;
   replyTitle = '';
   replyContent = '';
@@ -41,7 +36,7 @@ export default class SavedReplyEditorModal extends FormModal<any> {
     return (
       <div className="Modal-body">
         {this.error && <div className="Alert Alert--danger">{this._errorMessage()}</div>}
-        <Form>
+        <div className="Form">
           <div className="Form-group">
             <label>{app.translator.trans('linkrobins-support.admin.saved_replies.field_title')}</label>
             <input
@@ -101,7 +96,7 @@ export default class SavedReplyEditorModal extends FormModal<any> {
               </Button>
             )}
           </div>
-        </Form>
+        </div>
       </div>
     );
   }

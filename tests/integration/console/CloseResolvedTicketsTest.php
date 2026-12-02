@@ -15,7 +15,6 @@ use Flarum\Testing\integration\ConsoleTestCase;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use LinkRobins\Support\Event\TicketChanged;
 use LinkRobins\Support\Event\TicketStatusChanged;
-use PHPUnit\Framework\Attributes\Test;
 
 /**
  * Resolved tickets close themselves once nobody has touched them for the
@@ -59,7 +58,7 @@ class CloseResolvedTicketsTest extends ConsoleTestCase
         return (string) $this->database()->table('linkrobins_support_tickets')->where('id', $id)->value('status');
     }
 
-    #[Test]
+    /** @test */
     public function it_closes_only_resolved_tickets_quiet_for_the_whole_window(): void
     {
         $this->runCommand(['command' => 'lr-support:close-resolved']);
@@ -70,7 +69,7 @@ class CloseResolvedTicketsTest extends ConsoleTestCase
         $this->assertEquals('awaiting_user', $this->statusOf(4));
     }
 
-    #[Test]
+    /** @test */
     public function the_close_is_recorded_in_history_as_the_forums_own_and_notifies_nobody(): void
     {
         $this->runCommand(['command' => 'lr-support:close-resolved']);
@@ -86,7 +85,7 @@ class CloseResolvedTicketsTest extends ConsoleTestCase
         $this->assertEquals(0, $this->database()->table('notifications')->count());
     }
 
-    #[Test]
+    /** @test */
     public function the_close_is_announced_to_other_extensions_with_no_actor(): void
     {
         $seen = [];
@@ -114,7 +113,7 @@ class CloseResolvedTicketsTest extends ConsoleTestCase
         $this->assertNull($changed[0]->actor);
     }
 
-    #[Test]
+    /** @test */
     public function a_failing_listener_does_not_abort_auto_close(): void
     {
         $changed = [];
@@ -134,7 +133,7 @@ class CloseResolvedTicketsTest extends ConsoleTestCase
         $this->assertCount(1, $changed);
     }
 
-    #[Test]
+    /** @test */
     public function zero_days_turns_it_off(): void
     {
         $this->setting('linkrobins-support.auto_close_resolved_days', '0');
@@ -144,7 +143,7 @@ class CloseResolvedTicketsTest extends ConsoleTestCase
         $this->assertEquals('resolved', $this->statusOf(1));
     }
 
-    #[Test]
+    /** @test */
     public function an_emptied_setting_falls_back_to_seven_days_rather_than_off(): void
     {
         $this->setting('linkrobins-support.auto_close_resolved_days', '');
@@ -154,7 +153,7 @@ class CloseResolvedTicketsTest extends ConsoleTestCase
         $this->assertEquals('closed', $this->statusOf(1));
     }
 
-    #[Test]
+    /** @test */
     public function a_longer_window_spares_tickets_inside_it(): void
     {
         $this->setting('linkrobins-support.auto_close_resolved_days', '30');

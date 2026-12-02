@@ -3,6 +3,7 @@
 namespace LinkRobins\Support\Api\Controller;
 
 use Carbon\Carbon;
+use Flarum\Http\Exception\RouteNotFoundException;
 use Flarum\Http\RequestUtil;
 use Flarum\User\Exception\NotAuthenticatedException;
 use Illuminate\Database\ConnectionInterface;
@@ -13,7 +14,6 @@ use LinkRobins\Support\SupportTicket;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
-use Tobyz\JsonApiServer\Exception\NotFoundException;
 
 /**
  * POST /api/linkrobins-support-tickets/{id}/read: the actor has just looked
@@ -46,7 +46,7 @@ class MarkTicketReadController implements RequestHandlerInterface
         }
 
         if (! $query->exists()) {
-            throw new NotFoundException();
+            throw new RouteNotFoundException();
         }
 
         $this->db->table('linkrobins_support_reads')->upsert(

@@ -1,5 +1,6 @@
 import app from 'flarum/forum/app';
-import ComposerBody, { type IComposerBodyAttrs } from 'flarum/forum/components/ComposerBody';
+import ComposerBody from 'flarum/forum/components/ComposerBody';
+import type { ComponentAttrs } from 'flarum/common/Component';
 import extractText from 'flarum/common/utils/extractText';
 import type Mithril from 'mithril';
 
@@ -9,7 +10,14 @@ export interface ISupportComposerHeaderItem {
   priority?: number;
 }
 
-export interface ISupportComposerAttrs extends IComposerBodyAttrs {
+export interface ISupportComposerAttrs extends ComponentAttrs {
+  composer?: any;
+  originalContent?: string;
+  submitLabel?: any;
+  placeholder?: string;
+  user?: any;
+  confirmExit?: string;
+  disabled?: boolean;
   className?: string;
   supportContext?: string;
   canPostInternal?: boolean;
@@ -21,7 +29,7 @@ export interface ISupportComposerAttrs extends IComposerBodyAttrs {
  * Custom ComposerBody component for LinkRobins Support tickets and replies.
  * Subclasses Flarum's native ComposerBody and runs within the docked composer.
  */
-export default class SupportComposer<CustomAttrs extends ISupportComposerAttrs = ISupportComposerAttrs> extends ComposerBody<CustomAttrs> {
+export default class SupportComposer extends ComposerBody {
   static focusOnSelector = () => '.TextEditor-editor';
 
   isInternal = false;
@@ -51,34 +59,39 @@ export default class SupportComposer<CustomAttrs extends ISupportComposerAttrs =
 
   onupdate(vnode: any) {
     super.onupdate(vnode);
+    const attrs = (this as any).attrs as ISupportComposerAttrs;
     const placeholder =
-      this.attrs.canPostInternal && this.isInternal
+      attrs.canPostInternal && this.isInternal
         ? extractText(app.translator.trans('linkrobins-support.forum.reply.internal_placeholder'))
-        : this.attrs.placeholder;
-    this.element.querySelector('.TextEditor-editor')?.setAttribute('placeholder', placeholder || '');
+        : attrs.placeholder;
+    ((this as any).element as Element | undefined)?.querySelector('.TextEditor-editor')?.setAttribute('placeholder', placeholder || '');
   }
 
   onremove(vnode: any) {
     super.onremove(vnode);
-    if (this.composer && (this.composer as any)._supportComposer === this) {
-      (this.composer as any)._supportComposer = null;
+    const composer = (this as any).composer;
+    if (composer && composer._supportComposer === this) {
+      composer._supportComposer = null;
     }
   }
 
   private _syncComposerRef() {
-    if (!this.composer) return;
-    if (this.attrs.canPostInternal) {
-      (this.composer as any)._supportComposer = this;
-    } else if ((this.composer as any)._supportComposer === this) {
-      (this.composer as any)._supportComposer = null;
+    const composer = (this as any).composer;
+    if (!composer) return;
+    const attrs = (this as any).attrs as ISupportComposerAttrs;
+    if (attrs.canPostInternal) {
+      composer._supportComposer = this;
+    } else if (composer._supportComposer === this) {
+      composer._supportComposer = null;
     }
   }
 
   headerItems() {
     const items = super.headerItems();
-    const defs = typeof this.attrs.supportHeaderItems === 'function' ? this.attrs.supportHeaderItems(this) : null;
+    const attrs = (this as any).attrs as ISupportComposerAttrs;
+    const defs = typeof attrs.supportHeaderItems === 'function' ? attrs.supportHeaderItems(this) : null;
     if (defs && defs.length) {
-      defs.forEach((d, i) => {
+      defs.forEach((d: ISupportComposerHeaderItem | null | undefined, i: number) => {
         if (d == null) return;
         items.add(d.name || 'support-header-' + i, d.content, d.priority || 0);
       });
@@ -87,9 +100,11 @@ export default class SupportComposer<CustomAttrs extends ISupportComposerAttrs =
   }
 
   onsubmit() {
-    const content = this.composer.fields.content();
-    if (typeof this.attrs.onSupportSubmit === 'function') {
-      this.attrs.onSupportSubmit(content, this);
+    const composer = (this as any).composer;
+    const attrs = (this as any).attrs as ISupportComposerAttrs;
+    const content = composer.fields.content();
+    if (typeof attrs.onSupportSubmit === 'function') {
+      attrs.onSupportSubmit(content, this);
     }
   }
 }

@@ -1,6 +1,6 @@
 import app from 'flarum/forum/app';
 import extractText from 'flarum/common/utils/extractText';
-import Icon from 'flarum/common/components/Icon';
+import icon from 'flarum/common/helpers/icon';
 
 /**
  * Resolve a status label at RENDER time. Building this as a static map at
@@ -155,7 +155,7 @@ export function priorityChip(priority: string | null | undefined): any {
   if (priority !== 'urgent' && priority !== 'low') return null;
   return (
     <span className={'LinkRobinsSupport-chip LinkRobinsSupport-chip--priority is-' + priority}>
-      <Icon name={priority === 'urgent' ? 'fas fa-exclamation' : 'fas fa-arrow-down'} aria-hidden="true" />
+      {icon(priority === 'urgent' ? 'fas fa-exclamation' : 'fas fa-arrow-down', { 'aria-hidden': 'true' })}
       {priority === 'urgent'
         ? app.translator.trans('linkrobins-support.forum.priority.urgent')
         : app.translator.trans('linkrobins-support.forum.priority.low')}

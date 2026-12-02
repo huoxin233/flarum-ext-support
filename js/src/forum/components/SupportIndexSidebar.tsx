@@ -1,16 +1,17 @@
 import app from 'flarum/forum/app';
-import IndexSidebar from 'flarum/forum/components/IndexSidebar';
+import Component from 'flarum/common/Component';
+import IndexPage from 'flarum/forum/components/IndexPage';
 import LinkButton from 'flarum/common/components/LinkButton';
 import Button from 'flarum/common/components/Button';
 import SelectDropdown from 'flarum/common/components/SelectDropdown';
 import ItemList from 'flarum/common/utils/ItemList';
 import Separator from 'flarum/common/components/Separator';
+import listItems from 'flarum/common/helpers/listItems';
 import extractText from 'flarum/common/utils/extractText';
 import { showForumNavOnSupportPages, isGuest } from '../utils/helpers';
 import { canCreateSupportTicket, canHandleSupportTickets } from '../utils/permissions';
 import { FILTER_OPTIONS, filterLabel, filterHrefFor } from '../utils/status';
 import { refreshCounts, supportCount, COUNT_FOR_FILTER } from '../utils/counts';
-import { onLive } from '../utils/live';
 import { promptLogIn, followGuestTarget } from '../utils/guestAction';
 import SupportStatsModal from './SupportStatsModal';
 
@@ -32,20 +33,19 @@ class SupportViewsDropdown extends SelectDropdown<any> {
   }
 }
 
-export default class SupportIndexSidebar extends IndexSidebar<any> {
-  _stopLive: (() => void) | null = null;
-
+export default class SupportIndexSidebar extends Component<any> {
   oncreate(vnode: any) {
     super.oncreate(vnode);
     followGuestTarget();
     refreshCounts();
-    this._stopLive = onLive(() => refreshCounts());
   }
 
-  onremove(vnode: any) {
-    if (this._stopLive) this._stopLive();
-    this._stopLive = null;
-    super.onremove(vnode);
+  view() {
+    return (
+      <nav className={'IndexPage-nav sideNav ' + (this.attrs?.className || '')}>
+        <ul>{listItems(this.items().toArray())}</ul>
+      </nav>
+    );
   }
 
   items() {
@@ -168,12 +168,12 @@ export default class SupportIndexSidebar extends IndexSidebar<any> {
    * ticket list.
    */
   forumNavItems() {
-    let items;
+    let items: any;
 
     try {
-      items = super.navItems();
+      items = IndexPage.prototype.navItems();
     } catch (e) {
-      console.warn('[linkrobins/support] super.navItems() threw, falling back:', e);
+      console.warn('[linkrobins/support] IndexPage.prototype.navItems() threw, falling back:', e);
       items = new ItemList();
     }
 

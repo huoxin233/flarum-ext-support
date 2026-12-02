@@ -2,11 +2,11 @@
 
 namespace LinkRobins\Support\TicketType;
 
-use Flarum\Locale\TranslatorInterface;
 use Flarum\User\User;
 use LinkRobins\Support\SupportCategory;
 use LinkRobins\Support\SupportTicket;
 use LinkRobins\Support\UserState;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class AppealTicketType extends AbstractTicketType
 {

@@ -12,7 +12,6 @@ namespace LinkRobins\Support\Tests\integration\api;
 use Carbon\Carbon;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
-use PHPUnit\Framework\Attributes\Test;
 
 /**
  * The sidebar counts: open work per queue and status for staff, unread own
@@ -78,7 +77,7 @@ class TicketCountsTest extends TestCase
         return json_decode((string) $response->getBody(), true)['data'];
     }
 
-    #[Test]
+    /** @test */
     public function staff_get_open_work_per_queue_and_status(): void
     {
         $counts = $this->countsAs(3);
@@ -92,7 +91,7 @@ class TicketCountsTest extends TestCase
         $this->assertArrayNotHasKey('closed', $counts);
     }
 
-    #[Test]
+    /** @test */
     public function a_member_gets_only_their_unread_count(): void
     {
         $this->assertEquals(['mine_unread' => 1], $this->countsAs(2));

@@ -174,6 +174,7 @@ class SupportTicket extends AbstractModel
         'subject',
     ];
 
+    /** @var array<string, string> */
     protected $casts = [
         'last_reply_at'     => 'datetime',
         'status_changed_at' => 'datetime',
@@ -284,5 +285,37 @@ class SupportTicket extends AbstractModel
     public function isClosed(): bool
     {
         return $this->status === self::STATUS_CLOSED;
+    }
+
+    /**
+     * Whether $actor may reopen this closed ticket as its owner.
+     */
+    public function ownerMayReopen(User $actor): bool
+    {
+        if ($actor->isGuest() || (int) $actor->id !== (int) $this->user_id) {
+            return false;
+        }
+        if ($this->status !== self::STATUS_CLOSED) {
+            return false;
+        }
+        $category = $this->currentCategory();
+
+        return $category ? $category->ticketType()->canReopen($this, $actor) : true;
+    }
+
+    /**
+     * Whether $actor may close this resolved ticket by confirming it solved.
+     */
+    public function ownerMayConfirmSolved(User $actor): bool
+    {
+        if ($actor->isGuest() || (int) $actor->id !== (int) $this->user_id) {
+            return false;
+        }
+        if ($this->status !== self::STATUS_RESOLVED) {
+            return false;
+        }
+        $category = $this->currentCategory();
+
+        return $category ? $category->ticketType()->canConfirmSolved($this, $actor) : true;
     }
 }

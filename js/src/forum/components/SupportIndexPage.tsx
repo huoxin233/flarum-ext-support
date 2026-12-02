@@ -1,18 +1,16 @@
 import app from 'flarum/forum/app';
 import Page from 'flarum/common/components/Page';
+import extractText from 'flarum/common/utils/extractText';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import Button from 'flarum/common/components/Button';
-import Icon from 'flarum/common/components/Icon';
-import PageStructure from 'flarum/forum/components/PageStructure';
-import extractText from 'flarum/common/utils/extractText';
-import SupportIndexSidebar from './SupportIndexSidebar';
+import icon from 'flarum/common/helpers/icon';
+import SupportPageFrame from './SupportPageFrame';
 import SupportGuestPrompt from './SupportGuestPrompt';
 import SupportTicketRow from './SupportTicketRow';
 import { showError, pushSupportHistory, isGuest } from '../utils/helpers';
 import { canCreateSupportTicket, canHandleSupportTickets } from '../utils/permissions';
 import { FILTER_OPTIONS, filterLabel, emptyLabel } from '../utils/status';
 import { loadTickets } from '../utils/api';
-import { onLive } from '../utils/live';
 
 const PAGE_SIZE = 25;
 
@@ -31,8 +29,6 @@ export default class SupportIndexPage extends Page {
   _loadSeq = 0;
   filter: string | null = 'mine';
   _lastLoadedFilter: string | null = 'mine';
-  _stopLive: (() => void) | null = null;
-  _liveTimer: any = null;
 
   oninit(vnode: any) {
     super.oninit(vnode);
@@ -48,22 +44,7 @@ export default class SupportIndexPage extends Page {
     this._load();
   }
 
-  oncreate(vnode: any) {
-    super.oncreate(vnode);
-    // A ticket opened or moved somewhere: refetch the list in place so new
-    // tickets appear and moved ones leave this view. Debounced, since one
-    // action can produce a few pushes in a row (a reply, then its status).
-    this._stopLive = onLive((kind) => {
-      if (kind !== 'ticket') return;
-      clearTimeout(this._liveTimer);
-      this._liveTimer = setTimeout(() => this._load(true), 500);
-    });
-  }
-
   onremove(vnode: any) {
-    if (this._stopLive) this._stopLive();
-    this._stopLive = null;
-    clearTimeout(this._liveTimer);
     clearTimeout(this._searchTimer);
     super.onremove(vnode);
   }
@@ -179,7 +160,7 @@ export default class SupportIndexPage extends Page {
       <div className="LinkRobinsSupport-container">
         <header className="LinkRobinsSupport-header">
           <h1 className="LinkRobinsSupport-title">
-            <Icon name="fas fa-life-ring" /> {app.translator.trans('linkrobins-support.forum.nav')}
+            {icon('fas fa-life-ring')} {app.translator.trans('linkrobins-support.forum.nav')}
           </h1>
         </header>
         <SupportGuestPrompt />
@@ -192,19 +173,10 @@ export default class SupportIndexPage extends Page {
     );
 
     return (
-      <PageStructure className="IndexPage LinkRobinsSupport-page" sidebar={() => this._renderSidebar()}>
+      <SupportPageFrame className="IndexPage LinkRobinsSupport-page" activeFilter={this.filter}>
         {content}
-      </PageStructure>
+      </SupportPageFrame>
     );
-  }
-
-  _renderSidebar() {
-    try {
-      return <SupportIndexSidebar className="LinkRobinsSupport-sidebar" activeFilter={this.filter} />;
-    } catch (e) {
-      console.error('[linkrobins/support] sidebar render failed:', e);
-    }
-    return null;
   }
 
   _renderHeader() {
@@ -212,7 +184,7 @@ export default class SupportIndexPage extends Page {
     return (
       <header className="LinkRobinsSupport-header LinkRobinsSupport-indexHeader">
         <h1 className="LinkRobinsSupport-title">
-          <Icon name="fas fa-life-ring" /> {label}
+          {icon('fas fa-life-ring')} {label}
         </h1>
         {this._renderSearch()}
       </header>
@@ -226,7 +198,7 @@ export default class SupportIndexPage extends Page {
   _renderSearch() {
     return (
       <div className="LinkRobinsSupport-search">
-        <Icon name="fas fa-search" className="LinkRobinsSupport-search-icon" />
+        {icon('fas fa-search', { className: 'LinkRobinsSupport-search-icon' })}
         <input
           className="FormControl LinkRobinsSupport-search-input"
           type="search"

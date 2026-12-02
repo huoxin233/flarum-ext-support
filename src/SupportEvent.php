@@ -34,6 +34,7 @@ class SupportEvent extends AbstractModel
 
     public $timestamps = false;
 
+    /** @var array<string, string> */
     protected $casts = [
         'created_at'   => 'datetime',
         'from_user_id' => 'integer',

@@ -1,24 +1,22 @@
 import app from 'flarum/admin/app';
-import FormModal from 'flarum/common/components/FormModal';
-import Form from 'flarum/common/components/Form';
+import Modal from 'flarum/common/components/Modal';
 import Button from 'flarum/common/components/Button';
 import ColorPreviewInput from 'flarum/common/components/ColorPreviewInput';
 import Select from 'flarum/common/components/Select';
 import Switch from 'flarum/common/components/Switch';
 import ItemList from 'flarum/common/utils/ItemList';
 import extractText from 'flarum/common/utils/extractText';
-import generateElementId from 'flarum/common/utils/generateElementId';
 import { saveCategory, deleteCategory, loadStaffUsers } from '../utils';
 import { ticketTypes } from '../../common/ticketTypes';
 
-/**
- * Create/edit a support category. Built on core's FormModal so it matches the
- * Tags "New Tag" modal (a real <form>, Form-wrapped fields, a Form-controls
- * submit/delete row).
- */
-export default class CategoryEditorModal extends FormModal<any> {
-  private readonly allowedGroupsLabelId = generateElementId();
-  private readonly allowedGroupsHelpId = generateElementId();
+let nextElementId = 0;
+function nextId(prefix: string): string {
+  return `${prefix}-${++nextElementId}`;
+}
+
+export default class CategoryEditorModal extends Modal<any> {
+  private readonly allowedGroupsLabelId = nextId('lr-allowed-groups-label');
+  private readonly allowedGroupsHelpId = nextId('lr-allowed-groups-help');
 
   category: any = null;
   editId: any = null;
@@ -402,7 +400,7 @@ export default class CategoryEditorModal extends FormModal<any> {
     return (
       <div className="Modal-body">
         {this.error && <div className="Alert Alert--danger">{this._errorMessage()}</div>}
-        <Form>{this.fields().toArray()}</Form>
+        <div className="Form">{this.fields().toArray()}</div>
       </div>
     );
   }

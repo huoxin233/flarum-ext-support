@@ -12,7 +12,6 @@ namespace LinkRobins\Support\Tests\integration\api;
 use Carbon\Carbon;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
-use PHPUnit\Framework\Attributes\Test;
 
 /**
  * The staff Stats page's numbers, against a small known history.
@@ -77,7 +76,7 @@ class TicketStatsTest extends TestCase
         return [$response->getStatusCode(), json_decode((string) $response->getBody(), true)['data'] ?? null];
     }
 
-    #[Test]
+    /** @test */
     public function members_cannot_see_stats(): void
     {
         [$status] = $this->stats(2);
@@ -85,7 +84,7 @@ class TicketStatsTest extends TestCase
         $this->assertEquals(403, $status);
     }
 
-    #[Test]
+    /** @test */
     public function it_counts_volume_and_backlog(): void
     {
         [$status, $data] = $this->stats(3);
@@ -100,7 +99,7 @@ class TicketStatsTest extends TestCase
         $this->assertEquals(3, array_sum(array_column($data['volume'], 'opened')));
     }
 
-    #[Test]
+    /** @test */
     public function first_response_ignores_internal_notes_and_counts_unanswered(): void
     {
         [, $data] = $this->stats(3);
@@ -112,7 +111,7 @@ class TicketStatsTest extends TestCase
         $this->assertEquals(1, $data['firstResponse']['unanswered']);
     }
 
-    #[Test]
+    /** @test */
     public function time_to_resolve_and_how_tickets_ended(): void
     {
         [, $data] = $this->stats(3);
@@ -121,7 +120,7 @@ class TicketStatsTest extends TestCase
         $this->assertEquals(['confirmed' => 1, 'auto' => 1, 'staff' => 0], $data['endings']);
     }
 
-    #[Test]
+    /** @test */
     public function the_per_staff_breakdown_credits_who_answered(): void
     {
         [, $data] = $this->stats(3);
@@ -132,7 +131,7 @@ class TicketStatsTest extends TestCase
         $this->assertEquals(2, $data['staff'][0]['firstResponses']);
     }
 
-    #[Test]
+    /** @test */
     public function an_unknown_window_falls_back_to_thirty_days(): void
     {
         [, $data] = $this->stats(3, ['days' => '365']);

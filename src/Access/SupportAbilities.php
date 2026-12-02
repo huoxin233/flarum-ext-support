@@ -4,7 +4,8 @@ namespace LinkRobins\Support\Access;
 
 use Flarum\Group\Group;
 use Flarum\User\User;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 
 /**
  * Single source of truth for "who counts as support staff".
@@ -37,25 +38,41 @@ class SupportAbilities
 
     /**
      * Narrow a users query to support staff: in the admin group, or in a
-     * group holding handle_tickets. The query-side twin of isStaff(), shared
-     * by the staff search filter and the staff list endpoint so the two can
-     * never disagree about who is on the team.
+     * group holding handle_tickets. Works on both Eloquent and Query builders
+     * (Flarum 1.x UserFilterer passes FilterState::getQuery()).
      *
-     * @param Builder<User> $query
+     * @param EloquentBuilder<User>|QueryBuilder $query
      */
-    public static function whereStaff(Builder $query): void
+    public static function whereStaff(EloquentBuilder|QueryBuilder $query): void
     {
-        $query->where(function ($query) {
-            $query->whereHas('groups', function ($q) {
-                $q->where('groups.id', Group::ADMINISTRATOR_ID);
-            })->orWhereHas('groups', function ($q) {
-                $q->whereIn('groups.id', function ($sub) {
-                    $sub->select('group_id')
-                        ->from('group_permission')
-                        ->where('permission', self::HANDLE_TICKETS);
+        $query->whereExists(self::staffGroupConstraint());
+    }
+
+    /**
+     * Narrow a users query to users who are NOT support staff.
+     *
+     * @param EloquentBuilder<User>|QueryBuilder $query
+     */
+    public static function whereNotStaff(EloquentBuilder|QueryBuilder $query): void
+    {
+        $query->whereNotExists(self::staffGroupConstraint());
+    }
+
+    private static function staffGroupConstraint(): \Closure
+    {
+        return function (QueryBuilder $q) {
+            $q->selectRaw('1')
+                ->from('group_user')
+                ->whereColumn('group_user.user_id', 'users.id')
+                ->where(function (QueryBuilder $g) {
+                    $g->where('group_user.group_id', Group::ADMINISTRATOR_ID)
+                        ->orWhereIn('group_user.group_id', function (QueryBuilder $sub) {
+                            $sub->select('group_id')
+                                ->from('group_permission')
+                                ->where('permission', self::HANDLE_TICKETS);
+                        });
                 });
-            });
-        });
+        };
     }
 
     /**

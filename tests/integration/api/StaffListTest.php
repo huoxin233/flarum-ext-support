@@ -11,7 +11,6 @@ namespace LinkRobins\Support\Tests\integration\api;
 
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
-use PHPUnit\Framework\Attributes\Test;
 
 /**
  * The staff list behind the Assign picker: the whole team for staff, even
@@ -54,7 +53,7 @@ class StaffListTest extends TestCase
         return [$response->getStatusCode(), json_decode((string) $response->getBody(), true)];
     }
 
-    #[Test]
+    /** @test */
     public function staff_without_search_permission_get_the_whole_team(): void
     {
         [$status, $body] = $this->get(3);
@@ -66,7 +65,7 @@ class StaffListTest extends TestCase
         $this->assertEquals(['admin', 'staffa'], $usernames);
     }
 
-    #[Test]
+    /** @test */
     public function a_member_cannot_list_the_team(): void
     {
         [$status] = $this->get(2);
@@ -74,7 +73,7 @@ class StaffListTest extends TestCase
         $this->assertEquals(403, $status);
     }
 
-    #[Test]
+    /** @test */
     public function a_guest_cannot_list_the_team(): void
     {
         [$status] = $this->get(null);

@@ -12,7 +12,6 @@ namespace LinkRobins\Support\Tests\integration\api;
 use Carbon\Carbon;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
-use PHPUnit\Framework\Attributes\Test;
 
 /**
  * Every status and assignment change lands in the ticket's history, whoever
@@ -96,7 +95,7 @@ class TicketHistoryTest extends TestCase
         return json_decode((string) $response->getBody(), true)['data'];
     }
 
-    #[Test]
+    /** @test */
     public function a_staff_status_change_is_recorded_with_who_made_it(): void
     {
         $this->assertEquals(200, $this->patch(3, ['attributes' => ['status' => 'resolved']]));
@@ -108,7 +107,7 @@ class TicketHistoryTest extends TestCase
         $this->assertEquals(3, (int) $row->user_id);
     }
 
-    #[Test]
+    /** @test */
     public function an_assignment_is_recorded_with_both_sides(): void
     {
         $this->patch(3, ['relationships' => ['assignedStaff' => ['data' => ['type' => 'users', 'id' => '3']]]]);
@@ -120,7 +119,7 @@ class TicketHistoryTest extends TestCase
         $this->assertEquals(3, (int) $row->user_id);
     }
 
-    #[Test]
+    /** @test */
     public function a_reply_that_moves_the_status_is_recorded_as_its_author(): void
     {
         $this->patch(3, ['attributes' => ['status' => 'resolved']]);
@@ -145,7 +144,7 @@ class TicketHistoryTest extends TestCase
         $this->assertTrue((bool) $row->is_automatic);
     }
 
-    #[Test]
+    /** @test */
     public function a_staff_reply_to_an_open_ticket_moves_it_automatically(): void
     {
         $response = $this->send(
@@ -166,7 +165,7 @@ class TicketHistoryTest extends TestCase
         $this->assertTrue($event['attributes']['isAutomatic']);
     }
 
-    #[Test]
+    /** @test */
     public function a_status_picked_by_hand_is_not_automatic(): void
     {
         $this->patch(3, ['attributes' => ['status' => 'awaiting_user']]);
@@ -175,7 +174,7 @@ class TicketHistoryTest extends TestCase
         $this->assertFalse($this->historyAs(3)[0]['attributes']['isAutomatic']);
     }
 
-    #[Test]
+    /** @test */
     public function resolving_stamps_when_the_status_changed(): void
     {
         $this->patch(3, ['attributes' => ['status' => 'resolved']]);
@@ -185,7 +184,7 @@ class TicketHistoryTest extends TestCase
         );
     }
 
-    #[Test]
+    /** @test */
     public function staff_see_status_and_assignment_history(): void
     {
         $this->patch(3, ['relationships' => ['assignedStaff' => ['data' => ['type' => 'users', 'id' => '3']]]]);
@@ -196,7 +195,7 @@ class TicketHistoryTest extends TestCase
         $this->assertEquals(['assignment', 'status'], $types);
     }
 
-    #[Test]
+    /** @test */
     public function the_owner_sees_status_changes_but_not_assignments(): void
     {
         $this->patch(3, ['relationships' => ['assignedStaff' => ['data' => ['type' => 'users', 'id' => '3']]]]);
@@ -206,7 +205,7 @@ class TicketHistoryTest extends TestCase
         $this->assertEquals(['status'], $types);
     }
 
-    #[Test]
+    /** @test */
     public function another_member_sees_none_of_it(): void
     {
         $this->patch(3, ['attributes' => ['status' => 'resolved']]);
@@ -214,7 +213,7 @@ class TicketHistoryTest extends TestCase
         $this->assertEquals([], $this->historyAs(4));
     }
 
-    #[Test]
+    /** @test */
     public function a_guest_cannot_list_history(): void
     {
         $this->patch(3, ['attributes' => ['status' => 'resolved']]);
@@ -222,7 +221,7 @@ class TicketHistoryTest extends TestCase
         $this->assertEquals([['status' => 401]], $this->historyAs(null));
     }
 
-    #[Test]
+    /** @test */
     public function saving_without_changing_status_or_assignee_records_nothing(): void
     {
         $this->patch(3, ['attributes' => ['subject' => 'Renamed']]);
@@ -230,7 +229,7 @@ class TicketHistoryTest extends TestCase
         $this->assertEquals(0, $this->database()->table('linkrobins_support_events')->count());
     }
 
-    #[Test]
+    /** @test */
     public function a_staff_filed_ticket_starts_in_progress_and_records_claim_without_status_change(): void
     {
         $response = $this->send(

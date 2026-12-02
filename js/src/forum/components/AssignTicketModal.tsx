@@ -2,8 +2,8 @@ import app from 'flarum/forum/app';
 import Modal from 'flarum/common/components/Modal';
 import Button from 'flarum/common/components/Button';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
-import Avatar from 'flarum/common/components/Avatar';
-import Icon from 'flarum/common/components/Icon';
+import avatar from 'flarum/common/helpers/avatar';
+import icon from 'flarum/common/helpers/icon';
 import { loadStaff, type StaffMember } from '../utils/api';
 
 /** A staff record from the endpoint, as a store user (reusing one if loaded). */
@@ -88,10 +88,10 @@ export default class AssignTicketModal extends Modal<any> {
           disabled={isCurrent}
           onclick={() => this.pick(user)}
         >
-          <Avatar user={user} className="LinkRobinsSupport-assignAvatar" />
+          {avatar(user, { className: 'LinkRobinsSupport-assignAvatar' })}
           <span className="LinkRobinsSupport-assignName">{user.displayName() || user.username()}</span>
           {id === me && <span className="LinkRobinsSupport-assignYou">{app.translator.trans('linkrobins-support.forum.assign.you')}</span>}
-          {isCurrent && <Icon name="fas fa-check" className="LinkRobinsSupport-assignCheck" />}
+          {isCurrent && icon('fas fa-check', { className: 'LinkRobinsSupport-assignCheck' })}
         </Button>
       </li>
     );

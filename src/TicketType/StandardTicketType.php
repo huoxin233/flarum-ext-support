@@ -2,7 +2,7 @@
 
 namespace LinkRobins\Support\TicketType;
 
-use Flarum\Locale\TranslatorInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Ordinary support tickets. Every behaviour is AbstractTicketType's default:

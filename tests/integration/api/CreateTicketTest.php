@@ -12,7 +12,6 @@ namespace LinkRobins\Support\Tests\integration\api;
 use Carbon\Carbon;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
-use PHPUnit\Framework\Attributes\Test;
 
 class CreateTicketTest extends TestCase
 {
@@ -50,7 +49,7 @@ class CreateTicketTest extends TestCase
         return ['data' => $data];
     }
 
-    #[Test]
+    /** @test */
     public function guests_cannot_create_a_ticket(): void
     {
         $response = $this->send(
@@ -66,7 +65,7 @@ class CreateTicketTest extends TestCase
         $this->assertEquals(0, $this->database()->table('linkrobins_support_tickets')->count());
     }
 
-    #[Test]
+    /** @test */
     public function a_ticket_without_a_category_is_rejected(): void
     {
         $response = $this->send(
@@ -79,7 +78,7 @@ class CreateTicketTest extends TestCase
         $this->assertEquals(400, $response->getStatusCode());
     }
 
-    #[Test]
+    /** @test */
     public function a_blank_subject_is_rejected(): void
     {
         $response = $this->send(
@@ -92,7 +91,7 @@ class CreateTicketTest extends TestCase
         $this->assertEquals(400, $response->getStatusCode());
     }
 
-    #[Test]
+    /** @test */
     public function creating_a_ticket_posts_the_opening_message_as_its_first_reply(): void
     {
         $response = $this->send(

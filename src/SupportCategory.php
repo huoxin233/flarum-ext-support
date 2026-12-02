@@ -30,6 +30,7 @@ use LinkRobins\Support\TicketType\TicketTypeManager;
  * @property-read User|null $defaultAssignee
  * @property-read Group|null $defaultAssignedGroup
  * @property-read \Illuminate\Database\Eloquent\Collection<int, SupportTicket> $tickets
+ * @property-read int|null $tickets_count
  */
 class SupportCategory extends AbstractModel
 {
@@ -51,6 +52,7 @@ class SupportCategory extends AbstractModel
         'allowed_group_ids',
     ];
 
+    /** @var array<string, string> */
     protected $casts = [
         'position'  => 'integer',
         'default_assigned_group_id' => 'integer',
@@ -90,8 +92,6 @@ class SupportCategory extends AbstractModel
      * The staff member new tickets in this category are handed to. Null means
      * no auto-assign: tickets arrive unassigned and follow the category's
      * routing (silent, target group, or all staff).
-     *
-     * @return BelongsTo<User, $this>
      */
     public function defaultAssignee(): BelongsTo
     {
@@ -124,8 +124,6 @@ class SupportCategory extends AbstractModel
     /**
      * The group that new tickets in this category route to for staff notifications.
      * Null means no group routing.
-     *
-     * @return BelongsTo<Group, $this>
      */
     public function defaultAssignedGroup(): BelongsTo
     {

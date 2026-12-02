@@ -1,6 +1,6 @@
 import app from 'flarum/forum/app';
 import Component from 'flarum/common/Component';
-import Icon from 'flarum/common/components/Icon';
+import iconHelper from 'flarum/common/helpers/icon';
 import extractText from 'flarum/common/utils/extractText';
 import { formatDate } from '../utils/helpers';
 import { statusLabel } from '../utils/status';
@@ -27,7 +27,7 @@ export default class TicketEventItem extends Component {
 
     return (
       <div className={`LinkRobinsSupport-event LinkRobinsSupport-event--${type}`}>
-        <Icon name={icon} className="LinkRobinsSupport-event-icon" />
+        {iconHelper(icon, { className: 'LinkRobinsSupport-event-icon' })}
         <span className="LinkRobinsSupport-event-text">{this._text(event, type)}</span>
         <span className="LinkRobinsSupport-event-date">{formatDate(event.createdAt())}</span>
       </div>

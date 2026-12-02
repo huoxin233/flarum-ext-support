@@ -3,10 +3,9 @@ import Page from 'flarum/common/components/Page';
 import ItemList from 'flarum/common/utils/ItemList';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import Button from 'flarum/common/components/Button';
-import Icon from 'flarum/common/components/Icon';
-import PageStructure from 'flarum/forum/components/PageStructure';
+import icon from 'flarum/common/helpers/icon';
 import extractText from 'flarum/common/utils/extractText';
-import SupportIndexSidebar from './SupportIndexSidebar';
+import SupportPageFrame from './SupportPageFrame';
 import SupportGuestPrompt from './SupportGuestPrompt';
 import { showError, pushSupportHistory, isGuest } from '../utils/helpers';
 import { isUserSuspended, supportAppealBanned } from '../utils/permissions';
@@ -76,15 +75,9 @@ export default class SupportComposePage extends Page {
 
   _wrap(inner: any) {
     return (
-      <PageStructure
-        className="IndexPage LinkRobinsSupport-page"
-        // No filter is "active" on the compose page -- they're filing a new
-        // ticket, not viewing a list. Pass null so all sidebar items render
-        // as inactive.
-        sidebar={() => <SupportIndexSidebar className="LinkRobinsSupport-sidebar" activeFilter={null} />}
-      >
+      <SupportPageFrame className="IndexPage LinkRobinsSupport-page" activeFilter={null}>
         {inner}
-      </PageStructure>
+      </SupportPageFrame>
     );
   }
 
@@ -357,7 +350,7 @@ export default class SupportComposePage extends Page {
           name: 'title',
           content: (
             <h3 className="LinkRobinsSupport-composerTitle">
-              <Icon name={(cat && cat.icon()) || 'fas fa-life-ring'} />
+              {icon((cat && cat.icon()) || 'fas fa-life-ring')}
               {this.subject || app.translator.trans('linkrobins-support.forum.compose.title')}
               {cat && cat.name() && <span className="LinkRobinsSupport-composerTitle-cat">{' · ' + cat.name()}</span>}
             </h3>
@@ -400,7 +393,7 @@ export default class SupportComposePage extends Page {
                   }}
                 >
                   <span className="LinkRobinsSupport-categoryCard-icon" style={color ? { color } : undefined}>
-                    <Icon name={c.icon() || 'fas fa-life-ring'} />
+                    {icon(c.icon() || 'fas fa-life-ring')}
                   </span>
                   <span className="LinkRobinsSupport-categoryCard-text">
                     <span className="LinkRobinsSupport-categoryCard-name">{c.name() || ''}</span>
@@ -422,7 +415,7 @@ export default class SupportComposePage extends Page {
     const color = c.color() || null;
     return (
       <div className="LinkRobinsSupport-chosenCategory">
-        {c.icon() && <Icon name={c.icon()} className="LinkRobinsSupport-chosenCategory-icon" style={color ? { color } : undefined} />}
+        {c.icon() && icon(c.icon(), { className: 'LinkRobinsSupport-chosenCategory-icon', style: color ? { color } : undefined })}
         <span className="LinkRobinsSupport-chosenCategory-name">{c.name() || ''}</span>
       </div>
     );

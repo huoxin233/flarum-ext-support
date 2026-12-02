@@ -1,12 +1,13 @@
 import app from 'flarum/forum/app';
 import { extend } from 'flarum/common/extend';
-import Avatar from 'flarum/common/components/Avatar';
+import avatar from 'flarum/common/helpers/avatar';
 import Button from 'flarum/common/components/Button';
 import TextEditor from 'flarum/common/components/TextEditor';
 import Tooltip from 'flarum/common/components/Tooltip';
 import extractText from 'flarum/common/utils/extractText';
 import username from 'flarum/common/helpers/username';
 import ComposerPostPreview from 'flarum/forum/components/ComposerPostPreview';
+import SupportComposer from '../components/SupportComposer';
 import { showError } from './helpers';
 
 /**
@@ -72,19 +73,15 @@ export function openSupportComposer(attrs: any = {}): Promise<boolean> {
   if (!supportComposerSupported()) return Promise.resolve(false);
   if (!attrs.user) attrs.user = app.session && app.session.user;
 
-  return import('flarum/forum/components/ComposerBody')
-    .then(() => {
-      return app.composer.load(() => import('../components/SupportComposer'), attrs);
-    })
-    .then(() => {
-      app.composer.show();
-      return true;
-    })
-    .catch((e) => {
-      console.error('[linkrobins/support] could not load composer:', e);
-      showError(app.translator.trans('linkrobins-support.forum.errors.unknown'));
-      return false;
-    });
+  try {
+    app.composer.load(SupportComposer as any, attrs);
+    app.composer.show();
+    return Promise.resolve(true);
+  } catch (e) {
+    console.error('[linkrobins/support] could not load composer:', e);
+    showError(app.translator.trans('linkrobins-support.forum.errors.unknown'));
+    return Promise.resolve(false);
+  }
 }
 
 /**
@@ -94,7 +91,7 @@ export function openSupportComposer(attrs: any = {}): Promise<boolean> {
 export function supportComposerOpenFor(contextKey: string): boolean {
   try {
     if (!app.composer || !app.composer.isVisible || !app.composer.isVisible()) return false;
-    const body = app.composer.body;
+    const body = app.composer.body as any;
     const bodyAttrs = body && body.attrs;
     return !!(bodyAttrs && bodyAttrs.supportContext === contextKey);
   } catch (e) {
@@ -113,31 +110,25 @@ export function supportComposerPreview(opts: { composing?: boolean; placeholder:
   if (opts.composing) {
     return (
       <article className="Post CommentPost editing" aria-busy="true">
-        <div className="Post-container">
-          <div className="Post-side">{user ? <Avatar user={user} className="Post-avatar" /> : null}</div>
-          <div className="Post-main">
-            <header className="Post-header">
-              <div className="PostUser">
-                <h3 className="PostUser-name">{username(user)}</h3>
-              </div>
-            </header>
-            <div className="Post-body">
-              <ComposerPostPreview className="Post-body" composer={app.composer} />
-            </div>
+        <header className="Post-header">
+          <div className="PostUser">
+            <h3 className="PostUser-name">
+              {user ? avatar(user, { className: 'PostUser-avatar' }) : null}
+              {user ? username(user) : null}
+            </h3>
           </div>
-        </div>
+        </header>
+        <ComposerPostPreview className="Post-body" composer={app.composer} />
       </article>
     );
   }
 
   return (
     <button type="button" className="Post ReplyPlaceholder" onclick={opts.onclick}>
-      <div className="Post-container">
-        <div className="Post-side">{user ? <Avatar user={user} className="Post-avatar" /> : null}</div>
-        <div className="Post-main">
-          <span className="Post-header">{opts.placeholder}</span>
-        </div>
-      </div>
+      <span className="Post-header">
+        {user ? avatar(user, { className: 'PostUser-avatar' }) : null}
+        {opts.placeholder}
+      </span>
     </button>
   );
 }

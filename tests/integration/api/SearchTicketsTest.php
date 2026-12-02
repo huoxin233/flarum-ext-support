@@ -12,7 +12,6 @@ namespace LinkRobins\Support\Tests\integration\api;
 use Carbon\Carbon;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
-use PHPUnit\Framework\Attributes\Test;
 
 /**
  * Searching tickets by subject, reply text or number, and the rule that
@@ -77,43 +76,43 @@ class SearchTicketsTest extends TestCase
         return $ids;
     }
 
-    #[Test]
+    /** @test */
     public function it_matches_the_subject_case_insensitively(): void
     {
         $this->assertEquals([1], $this->search(3, 'avatar upload'));
     }
 
-    #[Test]
+    /** @test */
     public function it_matches_reply_text(): void
     {
         $this->assertEquals([2], $this->search(3, 'invoice'));
     }
 
-    #[Test]
+    /** @test */
     public function it_matches_a_ticket_number(): void
     {
         $this->assertEquals([3], $this->search(3, '#3'));
     }
 
-    #[Test]
+    /** @test */
     public function staff_match_internal_notes(): void
     {
         $this->assertEquals([3], $this->search(3, 'chargeback'));
     }
 
-    #[Test]
+    /** @test */
     public function a_member_never_matches_an_internal_note(): void
     {
         $this->assertEquals([], $this->search(2, 'chargeback'));
     }
 
-    #[Test]
+    /** @test */
     public function a_member_never_matches_a_deleted_reply(): void
     {
         $this->assertEquals([], $this->search(2, 'hunter2'));
     }
 
-    #[Test]
+    /** @test */
     public function like_wildcards_in_the_query_are_literal(): void
     {
         // Unescaped, '%' and '_' would match every ticket.
@@ -121,13 +120,13 @@ class SearchTicketsTest extends TestCase
         $this->assertEquals([], $this->search(3, '_'));
     }
 
-    #[Test]
+    /** @test */
     public function the_escape_character_itself_is_literal(): void
     {
         $this->assertEquals([], $this->search(3, '!'));
     }
 
-    #[Test]
+    /** @test */
     public function staff_can_filter_by_author_username(): void
     {
         $response = $this->send(
@@ -140,7 +139,7 @@ class SearchTicketsTest extends TestCase
         $this->assertEquals([1, 2, 3], $ids);
     }
 
-    #[Test]
+    /** @test */
     public function staff_can_negate_author_filter(): void
     {
         $response = $this->send(
@@ -152,7 +151,7 @@ class SearchTicketsTest extends TestCase
         $this->assertEquals([], $ids);
     }
 
-    #[Test]
+    /** @test */
     public function author_filter_returns_empty_for_nonexistent_user(): void
     {
         $response = $this->send(
@@ -164,7 +163,7 @@ class SearchTicketsTest extends TestCase
         $this->assertEquals([], $ids);
     }
 
-    #[Test]
+    /** @test */
     public function regular_member_author_filter_is_ignored_and_remains_scoped_to_self(): void
     {
         $response = $this->send(
@@ -178,7 +177,7 @@ class SearchTicketsTest extends TestCase
         $this->assertEquals([1, 2, 3], $ids);
     }
 
-    #[Test]
+    /** @test */
     public function staff_can_filter_by_category_slug(): void
     {
         $response = $this->send(
@@ -190,7 +189,7 @@ class SearchTicketsTest extends TestCase
         $this->assertEquals([2], $ids);
     }
 
-    #[Test]
+    /** @test */
     public function staff_can_filter_by_category_id(): void
     {
         $response = $this->send(
@@ -203,7 +202,7 @@ class SearchTicketsTest extends TestCase
         $this->assertEquals([1, 3], $ids);
     }
 
-    #[Test]
+    /** @test */
     public function staff_can_negate_category_filter(): void
     {
         $response = $this->send(
@@ -215,7 +214,7 @@ class SearchTicketsTest extends TestCase
         $this->assertEquals([2], $ids);
     }
 
-    #[Test]
+    /** @test */
     public function staff_can_filter_by_priority(): void
     {
         $response = $this->send(
@@ -227,7 +226,7 @@ class SearchTicketsTest extends TestCase
         $this->assertEquals([1], $ids);
     }
 
-    #[Test]
+    /** @test */
     public function regular_member_priority_filter_is_ignored(): void
     {
         $response = $this->send(
@@ -241,7 +240,7 @@ class SearchTicketsTest extends TestCase
         $this->assertEquals([1, 2, 3], $ids);
     }
 
-    #[Test]
+    /** @test */
     public function staff_priority_filter_is_case_insensitive(): void
     {
         $response = $this->send(

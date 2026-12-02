@@ -12,7 +12,6 @@ namespace LinkRobins\Support\Tests\integration\api;
 use Carbon\Carbon;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
-use PHPUnit\Framework\Attributes\Test;
 
 /**
  * Unread markers: a ticket is unread when it has a reply the viewer can see,
@@ -90,13 +89,13 @@ class UnreadTest extends TestCase
         )->getStatusCode();
     }
 
-    #[Test]
+    /** @test */
     public function a_member_sees_a_staff_reply_as_unread_but_never_an_internal_note(): void
     {
         $this->assertEquals([1 => true, 2 => false, 3 => false], $this->unreadAs(2));
     }
 
-    #[Test]
+    /** @test */
     public function staff_see_tickets_with_replies_from_others_as_unread(): void
     {
         // Ticket 1's newest reply is staff's own, but the owner's opening
@@ -104,7 +103,7 @@ class UnreadTest extends TestCase
         $this->assertEquals([1 => true, 2 => true, 3 => true], $this->unreadAs(3));
     }
 
-    #[Test]
+    /** @test */
     public function opening_a_ticket_marks_it_read_for_that_person_only(): void
     {
         $this->assertEquals(204, $this->markRead(2, 1));
@@ -113,13 +112,13 @@ class UnreadTest extends TestCase
         $this->assertTrue($this->unreadAs(3)[1]);
     }
 
-    #[Test]
+    /** @test */
     public function a_member_cannot_mark_someone_elses_ticket_read(): void
     {
         $this->assertEquals(404, $this->markRead(4, 1));
     }
 
-    #[Test]
+    /** @test */
     public function a_guest_cannot_mark_anything_read(): void
     {
         // Refused before it reaches the controller (Flarum's CSRF check
@@ -129,7 +128,7 @@ class UnreadTest extends TestCase
         $this->assertEquals(0, $this->database()->table('linkrobins_support_reads')->count());
     }
 
-    #[Test]
+    /** @test */
     public function a_single_ticket_reports_unread_too(): void
     {
         $response = $this->send($this->request('GET', '/api/linkrobins-support-tickets/1', ['authenticatedAs' => 2]));

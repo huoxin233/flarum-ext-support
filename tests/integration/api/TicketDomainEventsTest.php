@@ -21,7 +21,6 @@ use LinkRobins\Support\Event\TicketCreated;
 use LinkRobins\Support\Event\TicketDecided;
 use LinkRobins\Support\Event\TicketStatusChanged;
 use LinkRobins\Support\SupportTicket;
-use PHPUnit\Framework\Attributes\Test;
 
 /**
  * The lifecycle events other extensions listen to. Originally written by
@@ -108,7 +107,7 @@ class TicketDomainEventsTest extends TestCase
         ]);
     }
 
-    #[Test]
+    /** @test */
     public function creating_a_ticket_dispatches_ticket_created_event(): void
     {
         $response = $this->send(
@@ -146,7 +145,7 @@ class TicketDomainEventsTest extends TestCase
         $this->assertCount(0, $statusEvents, 'Initial ticket creation must not dispatch TicketStatusChanged');
     }
 
-    #[Test]
+    /** @test */
     public function updating_status_and_decision_dispatches_proper_events(): void
     {
         $ticketId = $this->database()->table('linkrobins_support_tickets')->insertGetId([
@@ -216,7 +215,7 @@ class TicketDomainEventsTest extends TestCase
         $this->assertEmpty(self::$dispatchedEvents, 'No-op update must not dispatch any events');
     }
 
-    #[Test]
+    /** @test */
     public function assigning_and_unassigning_dispatches_ticket_assigned_event(): void
     {
         $ticketId = $this->database()->table('linkrobins_support_tickets')->insertGetId([
@@ -295,7 +294,7 @@ class TicketDomainEventsTest extends TestCase
         $this->assertEquals(3, $this->database()->table('linkrobins_support_tickets')->where('id', $ticketId)->value('assigned_staff_id'));
     }
 
-    #[Test]
+    /** @test */
     public function posting_a_reply_dispatches_reply_created_event(): void
     {
         $ticketId = $this->database()->table('linkrobins_support_tickets')->insertGetId([
@@ -356,7 +355,7 @@ class TicketDomainEventsTest extends TestCase
         $this->assertNull($assignedEvents[0]->oldAssignee);
     }
 
-    #[Test]
+    /** @test */
     public function user_replying_to_awaiting_user_ticket_dispatches_status_changed_event(): void
     {
         $ticketId = $this->database()->table('linkrobins_support_tickets')->insertGetId([
@@ -407,7 +406,7 @@ class TicketDomainEventsTest extends TestCase
         $this->assertEquals(2, $statusEvents[0]->actor?->id);
     }
 
-    #[Test]
+    /** @test */
     public function a_staff_members_own_ticket_dispatches_created_and_assignment_without_status_change(): void
     {
         // When a staff member files a ticket, it starts directly in_progress and
@@ -456,7 +455,7 @@ class TicketDomainEventsTest extends TestCase
         $this->assertCount(0, $replyEvents, 'Opening message must not dispatch ReplyCreated');
     }
 
-    #[Test]
+    /** @test */
     public function patching_priority_dispatches_ticket_changed_event(): void
     {
         $ticketId = $this->database()->table('linkrobins_support_tickets')->insertGetId([
@@ -495,7 +494,7 @@ class TicketDomainEventsTest extends TestCase
         $this->assertEquals(3, $changedEvents[0]->actor?->id);
     }
 
-    #[Test]
+    /** @test */
     public function failing_listener_does_not_fail_api_patch_or_block_other_listeners(): void
     {
         $ticketId = $this->database()->table('linkrobins_support_tickets')->insertGetId([
@@ -539,7 +538,7 @@ class TicketDomainEventsTest extends TestCase
         $this->assertCount(1, $changedEvents);
     }
 
-    #[Test]
+    /** @test */
     public function owner_confirm_solved_and_reopen_dispatch_status_and_changed_events_with_owner_actor(): void
     {
         $ticketId = $this->database()->table('linkrobins_support_tickets')->insertGetId([
@@ -605,7 +604,7 @@ class TicketDomainEventsTest extends TestCase
         $this->assertEquals(2, $reopenChangedEvents[0]->actor?->id);
     }
 
-    #[Test]
+    /** @test */
     public function reassigning_between_staff_by_another_actor_records_distinct_sides(): void
     {
         $ticketId = $this->database()->table('linkrobins_support_tickets')->insertGetId([
@@ -658,7 +657,7 @@ class TicketDomainEventsTest extends TestCase
         $this->assertEquals(4, (int) $timelineRow->to_user_id);
     }
 
-    #[Test]
+    /** @test */
     public function internal_note_auto_claims_without_status_change(): void
     {
         $ticketId = $this->database()->table('linkrobins_support_tickets')->insertGetId([
@@ -717,7 +716,7 @@ class TicketDomainEventsTest extends TestCase
         $this->assertCount(1, array_filter(self::$dispatchedEvents, fn ($e) => $e instanceof TicketChanged));
     }
 
-    #[Test]
+    /** @test */
     public function user_replying_to_resolved_ticket_reopens_automatically(): void
     {
         $ticketId = $this->database()->table('linkrobins_support_tickets')->insertGetId([
@@ -768,7 +767,7 @@ class TicketDomainEventsTest extends TestCase
         $this->assertCount(1, array_filter(self::$dispatchedEvents, fn ($e) => $e instanceof TicketChanged));
     }
 
-    #[Test]
+    /** @test */
     public function failing_listener_does_not_fail_ticket_creation_or_block_other_listeners(): void
     {
         self::$dispatchedEvents = [];

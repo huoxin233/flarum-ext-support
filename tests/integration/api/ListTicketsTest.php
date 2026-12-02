@@ -12,7 +12,6 @@ namespace LinkRobins\Support\Tests\integration\api;
 use Carbon\Carbon;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
-use PHPUnit\Framework\Attributes\Test;
 
 class ListTicketsTest extends TestCase
 {
@@ -39,7 +38,7 @@ class ListTicketsTest extends TestCase
         ]);
     }
 
-    #[Test]
+    /** @test */
     public function guests_cannot_list_tickets(): void
     {
         $response = $this->send(
@@ -49,7 +48,7 @@ class ListTicketsTest extends TestCase
         $this->assertEquals(401, $response->getStatusCode());
     }
 
-    #[Test]
+    /** @test */
     public function a_user_sees_only_their_own_tickets(): void
     {
         $response = $this->send(
@@ -64,7 +63,7 @@ class ListTicketsTest extends TestCase
         $this->assertEquals(['1'], $ids, 'A non-staff user must only see tickets they own.');
     }
 
-    #[Test]
+    /** @test */
     public function staff_see_every_ticket(): void
     {
         // User 1 is the default admin, who counts as staff.

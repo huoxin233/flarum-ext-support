@@ -1,3 +1,5 @@
+import app from 'flarum/forum/app';
+
 /**
  * The numbers beside the support sidebar links, shared by every page.
  *

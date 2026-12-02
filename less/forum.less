@@ -2,31 +2,19 @@
 
 // --- Layout ----------------------------------------------------------
 
-// Flarum's .Page-content is a flex item, and the default `min-width: auto`
-// means it refuses to shrink below the widest thing inside it -- one long
-// code line or a wide table in a reply then pushes the whole column past the
-// right edge of a phone. Scoped to our pages so nothing else on the forum
-// moves. (Same fix the wiki needed for its article grid.)
-.LinkRobinsSupport-page .Page-content {
+.LinkRobinsSupport-page .Page-content,
+.LinkRobinsSupport-page .sideNavOffset {
     min-width: 0;
 }
 
 // --- Header ----------------------------------------------------------
 
-// One column, never a row. A header holds a back link, a title and a line of
-// meta, and side-by-side they fight over a phone's width: the title was left
-// with ~65px between "Back to categories" and the category chip and broke
-// across three lines. Stacked, each gets the full width on every screen, and
-// the title reads as the heading it is instead of a squeezed middle column.
-// Anything that should not stretch to the full width sets its own
-// `align-self: flex-start`.
 .LinkRobinsSupport-header {
     display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
     margin-bottom: 24px;
-    // Moderation controls are positioned against this box.
     position: relative;
 }
 
@@ -35,27 +23,23 @@
         align-self: flex-start;
         padding-left: 0;
         margin-bottom: 2px;
-        color: var(--muted-color);
+        color: @muted-color;
         font-weight: 500;
         text-decoration: none;
 
         &:hover {
-            color: var(--primary-color);
+            color: @primary-color;
             text-decoration: underline;
         }
     }
 
     .LinkRobinsSupport-searchMeta {
         font-size: 0.9rem;
-        color: var(--muted-color);
+        color: @muted-color;
     }
 }
 
 // ---- Docked composer ------------------------------------------------------
-// Replies, edits and new tickets are written in Flarum's real docked composer
-// (app.composer), so the editor + every editor extension (FoF Rich Text, FoF
-// Upload, Mentions, Emoji) get their native styling and behaviour for free.
-// We only style our own header rows shown above the editor.
 .LinkRobinsSupport-composerTitle {
     margin: 0;
     font-size: 1rem;
@@ -64,27 +48,20 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 
-    // Beat core's `.ComposerBody-header h3 .icon` (margin-right: 3px) so the
-    // icon gap matches core's `3px + literal space` (~6.5px) without JSX spacing.
     .ComposerBody-header & .icon,
     .ComposerBody-header & i,
     .icon,
     i {
-        color: var(--primary-color, #07adcc);
+        color: @primary-color;
         margin-inline-end: 6.5px;
     }
 }
 
 .LinkRobinsSupport-composerTitle-cat {
     font-weight: 400;
-    color: var(--muted-color, #888);
+    color: @muted-color;
 }
 
-// Discussion-style reply placeholder ("click to write…" + live preview) reused
-// for ticket replies and the new-ticket message. Core styles .Post /
-// .ReplyPlaceholder; outside a PostStream the .ReplyPlaceholder <button> shrinks
-// to its content, so we force it (and the live-preview article) to fill the
-// width of wherever it sits.
 .LinkRobinsSupport-replyPrompt,
 .LinkRobinsSupport-composePreview {
     display: block;
@@ -92,25 +69,37 @@
 
     .ReplyPlaceholder,
     .Post {
-        display: block;
         width: 100%;
         margin: 0;
         box-sizing: border-box;
+        text-align: left;
+    }
+
+    .CommentPost {
+        display: block;
+    }
+
+    .ReplyPlaceholder {
+        display: flex;
+        align-items: flex-start;
     }
 }
 
-// Our composer header rows (ticket title + staff tools) should each
-// sit on their own line. Core lays header <li>s out `inline-block` with a
-// negative right margin (designed for the discussion title input + tag chips),
-// which makes our wider ticket title overlap the next item on desktop.
-// Scope the override to our composers so core's stays intact.
+.LinkRobinsSupport-composePreview .ReplyPlaceholder {
+    border: 2px dashed @control-bg;
+
+    &:hover,
+    &:focus {
+        border-color: @primary-color;
+    }
+}
+
 .LinkRobinsSupport-replyComposer,
 .LinkRobinsSupport-ticketComposer {
     .ComposerBody-header > li {
         display: block;
         margin-right: 0;
     }
-
 }
 
 .LinkRobinsSupport-composerTools {
@@ -125,13 +114,12 @@
     }
 }
 
-// "Write a reply" prompt button at the foot of a ticket.
 .LinkRobinsSupport-replyPrompt {
     margin-top: 8px;
 }
 
 .LinkRobinsSupport-title {
-    font-size: calc(1.5rem * var(--lr-text-scale, 1));
+    font-size: ~'calc(1.5rem * var(--lr-text-scale, 1))';
     font-weight: 700;
     margin: 0;
     display: flex;
@@ -139,13 +127,12 @@
     gap: 10px;
 
     i {
-        color: var(--primary-color, #07adcc);
+        color: @primary-color;
     }
 }
 
 // --- Status badges --------------------------------------------------
 
-// One colour per status, applied to the status chip wherever it appears.
 .lr-support-status-colours() {
     &.is-open {
         background: rgba(7, 173, 204, 0.15);
@@ -180,7 +167,7 @@
 .LinkRobinsSupport-list {
     display: flex;
     flex-direction: column;
-    border: 1px solid var(--control-bg, rgba(0,0,0,0.08));
+    border: 1px solid @control-bg;
     border-radius: 8px;
     overflow: hidden;
 }
@@ -190,13 +177,13 @@
     align-items: center;
     gap: 16px;
     padding: 14px 18px;
-    border-bottom: 1px solid var(--control-bg, rgba(0,0,0,0.06));
+    border-bottom: 1px solid @control-bg;
     text-decoration: none;
     color: inherit;
     transition: background 0.12s;
 
     &:hover {
-        background: var(--control-bg, rgba(0,0,0,0.03));
+        background: fade(@control-bg, 55%);
         text-decoration: none;
     }
 
@@ -205,14 +192,12 @@
     }
 }
 
-// Soft-deleted tickets stay in the staff list (until they're permanently
-// removed) but are dimmed and struck through so they read as "trashed".
 .LinkRobinsSupport-row--deleted {
     opacity: 0.6;
 
     .LinkRobinsSupport-row-subject {
         text-decoration: line-through;
-        text-decoration-color: var(--muted-color, #888);
+        text-decoration-color: @muted-color;
     }
 }
 
@@ -226,10 +211,6 @@
     letter-spacing: 0.03em;
     text-decoration: none;
     vertical-align: middle;
-    // --alert-error-color is the text-on-alert colour (white), not a red: over
-    // this pale tint it was white on pink and unreadable. The alert variables
-    // are a bg/fg pair, so a tinted badge has to bring its own foreground --
-    // the same red the reply badge already uses.
     color: #c0392b;
     background: fade(#b71c1c, 12%);
     border-radius: 3px;
@@ -248,19 +229,14 @@
     white-space: nowrap;
 }
 
-// Category, opener and last activity as one quiet line, separated by dots.
-// The category keeps its colour as a dot rather than bold coloured text, so
-// nothing on the line competes with the subject.
 .LinkRobinsSupport-row-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 0;
     font-size: 0.8rem;
-    color: var(--muted-color, #888);
+    color: @muted-color;
 
-    // The separator trails each item rather than leading the next, so when a
-    // narrow row wraps, the new line never starts with a stray dot.
     > * {
         white-space: nowrap;
     }
@@ -274,8 +250,6 @@
     display: inline-flex;
     align-items: center;
 
-    // Spacing on the dot, not a flex gap: a gap would also push the trailing
-    // separator away from the category name.
     .LinkRobinsSupport-chip-dot {
         margin-right: 6px;
     }
@@ -285,9 +259,6 @@
 
 .LinkRobinsSupport-row-date {}
 
-// Priority, status and (for staff) assignee, side by side on the right
-// edge, so every row stays one line of chips tall. Stacked, an urgent
-// ticket's row grew to three chips high.
 .LinkRobinsSupport-row-side {
     display: flex;
     flex-direction: row;
@@ -302,8 +273,8 @@
 .LinkRobinsSupport-empty {
     padding: 32px 24px;
     text-align: center;
-    color: var(--muted-color, #888);
-    background: var(--control-bg, rgba(0,0,0,0.02));
+    color: @muted-color;
+    background: fade(@control-bg, 45%);
     border-radius: 8px;
     line-height: 1.5;
 
@@ -329,7 +300,7 @@
 // --- Compose form ---------------------------------------------------
 
 .LinkRobinsSupport-form {
-    background: var(--body-bg, transparent);
+    background: transparent;
 
     .Form-group {
         margin-bottom: 20px;
@@ -362,12 +333,9 @@
     gap: 8px;
     margin-bottom: 32px;
     padding-bottom: 16px;
-    border-bottom: 1px solid var(--control-bg, rgba(0,0,0,0.08));
+    border-bottom: 1px solid @control-bg;
 }
 
-// The moderation menu is one icon, so it rides in the header's top-right
-// corner (out of the flow) instead of competing with the subject for width.
-// Same shape as the wiki's article header.
 .LinkRobinsSupport-ticket-actions {
     position: absolute;
     top: 0;
@@ -375,9 +343,6 @@
     display: inline-flex;
 }
 
-// Out of the flow means the title has to keep clear of the menu by itself, and
-// only when there is one -- the selector relies on the menu being rendered
-// before the title.
 .LinkRobinsSupport-ticket-actions + .LinkRobinsSupport-title {
     padding-right: 40px;
 }
@@ -392,16 +357,13 @@
     }
 }
 
-// Status pill, category, author and date on one wrapping line under the title.
-// The pill sits here rather than beside the subject so the subject always gets
-// the full width -- on a phone the two together left it three lines tall.
 .LinkRobinsSupport-ticket-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px 12px;
     font-size: 0.85rem;
-    color: var(--muted-color, #888);
+    color: @muted-color;
 }
 
 .LinkRobinsSupport-decision {
@@ -429,24 +391,14 @@
 }
 
 @media (max-width: 767px) {
-    // A phone gives a heading the whole width now, so it only needs to come
-    // down a step rather than shrink out of the way of anything. Ticket
-    // subjects only: list headings are short and stay the size the wiki uses,
-    // so the two extensions match.
     .LinkRobinsSupport-ticket-header .LinkRobinsSupport-title {
-        font-size: calc(1.3rem * var(--lr-text-scale, 1));
+        font-size: ~'calc(1.3rem * var(--lr-text-scale, 1))';
     }
-    // --- Ticket list ---
-    // Buy the subject back the width the desktop padding spends, and align the
-    // status pill with the subject's first line now that the subject can wrap.
     .LinkRobinsSupport-row {
         align-items: flex-start;
         gap: 10px;
         padding: 12px 14px;
     }
-    // One ellipsised line is roughly four words on a phone, which is not
-    // enough of a subject to pick a ticket out of a list. Two wrapped lines
-    // are, and the clamp still keeps every row about the same height.
     .LinkRobinsSupport-row-subject {
         display: -webkit-box;
         -webkit-line-clamp: 2;
@@ -461,8 +413,6 @@
             margin: 0 6px;
         }
     }
-    // No room beside the subject for a row of chips on a phone: they drop
-    // under the meta line instead, still side by side.
     .LinkRobinsSupport-row {
         flex-wrap: wrap;
     }
@@ -483,9 +433,6 @@
         padding-left: 3px;
     }
 
-    // --- Replies and cards ---
-    // Narrower gutters everywhere a card holds body text: 18px each side is
-    // nearly a tenth of the screen.
     .LinkRobinsSupport-reply {
         padding: 12px 14px;
     }
@@ -497,10 +444,6 @@
         padding: 24px 16px;
     }
 
-    // --- Forms ---
-    // A right-aligned button row runs out of room once there is an attach
-    // button beside the submit; full-width stacked buttons are also the
-    // easier tap target.
     .LinkRobinsSupport-form-actions,
     .LinkRobinsSupport-reply-editor-actions {
         flex-direction: column-reverse;
@@ -528,13 +471,11 @@
 }
 
 .LinkRobinsSupport-reply {
-    background: var(--body-bg, transparent);
-    border: 1px solid var(--control-bg, rgba(0,0,0,0.08));
+    background: @body-bg;
+    border: 1px solid @control-bg;
     border-radius: 8px;
     padding: 14px 18px;
 
-    // The tinted background already reads as "staff only" at a glance; a
-    // heavy left bar on top of it was two signals for one fact.
     &.is-internal {
         background: rgba(243, 156, 18, 0.05);
         border-color: rgba(243, 156, 18, 0.3);
@@ -542,14 +483,14 @@
 
     &.is-deleted {
         opacity: 0.6;
-        background: var(--control-bg, rgba(0,0,0,0.02));
+        background: fade(@control-bg, 45%);
         border-style: dashed;
     }
 }
 
 .LinkRobinsSupport-reply-body--deleted {
     font-style: italic;
-    color: var(--muted-color, #888);
+    color: @muted-color;
 }
 
 .LinkRobinsSupport-reply-header {
@@ -558,13 +499,13 @@
     gap: 12px;
     margin-bottom: 8px;
     font-size: 0.85rem;
-    color: var(--muted-color, #888);
+    color: @muted-color;
     flex-wrap: wrap;
 }
 
 .LinkRobinsSupport-reply-author {
     font-weight: 600;
-    color: var(--text-color, inherit);
+    color: @text-color;
 }
 
 .LinkRobinsSupport-reply-date {}
@@ -572,18 +513,11 @@
 .LinkRobinsSupport-reply-body {
     line-height: 1.6;
     word-wrap: break-word;
-    // Opt the ticket message/reply body into linkrobins/font-sizer's reading
-    // control: 1em is a no-op at the default size and scales the inherited body
-    // text when a reader raises the size.
-    font-size: calc(1em * var(--lr-text-scale, 1));
+    font-size: ~'calc(1em * var(--lr-text-scale, 1))';
 
     > *:first-child { margin-top: 0; }
     > *:last-child  { margin-bottom: 0; }
 
-    // People paste logs and error tables into tickets. `word-wrap` handles a
-    // long word, but nothing wraps a table or a code block -- without this
-    // they stretch the reply card past the screen on a phone. Scroll them in
-    // place, the way GitHub does.
     table {
         display: block;
         max-width: 100%;
@@ -603,7 +537,7 @@
 
 .LinkRobinsSupport-reply-edited {
     font-size: 0.75rem;
-    color: var(--muted-color, #888);
+    color: @muted-color;
     font-style: italic;
     cursor: help;
 }
@@ -632,10 +566,10 @@
     width: 28px !important;
     padding: 4px 0 !important;
     font-size: 14px !important;
-    color: var(--muted-color, #888);
+    color: @muted-color;
 
     &:hover, &:focus {
-        color: var(--text-color, inherit);
+        color: @text-color;
     }
 }
 
@@ -680,30 +614,40 @@
 }
 
 .Button.Button--primary.LinkRobinsSupport-btn--internal {
-    --button-color: var(--text-on-dark);
-    --button-bg: var(--control-warning-color);
-    --button-bg-hover: color-mix(in srgb, var(--control-warning-color) 90%, black);
-    --button-bg-active: color-mix(in srgb, var(--control-warning-color) 82%, black);
-    --button-bg-disabled: var(--control-warning-color);
+    color: @text-on-dark;
+    background: #d97706;
+
+    &:hover,
+    &:focus {
+        background: darken(#d97706, 8%);
+    }
+    &:active,
+    &.active {
+        background: darken(#d97706, 14%);
+    }
+    &[disabled],
+    &.disabled {
+        background: #d97706;
+    }
 }
 
 .Button.LinkRobinsSupport-internalBtn {
     font-size: 15px;
 
     &.active {
-        color: var(--control-warning-color);
-        background: color-mix(in srgb, var(--control-warning-color) 14%, transparent);
+        color: #d97706;
+        background: fade(#d97706, 14%);
 
         &:hover,
         &:focus-visible {
-            background: color-mix(in srgb, var(--control-warning-color) 22%, transparent);
+            background: fade(#d97706, 22%);
         }
     }
 }
 
 @media @phone {
     .LinkRobinsSupport-replyComposer .App-primaryControl > .Button.LinkRobinsSupport-btn--internal {
-        color: var(--control-warning-color) !important;
+        color: #d97706 !important;
     }
 }
 
@@ -722,9 +666,9 @@
     margin-top: 8px;
     padding: 8px 12px;
     border-radius: 6px;
-    background: var(--control-bg, rgba(0,0,0,0.04));
+    background: @control-bg;
     font-size: 0.85rem;
-    color: var(--muted-color, #888);
+    color: @muted-color;
 }
 
 .LinkRobinsSupport-uploadAlert {
@@ -733,14 +677,13 @@
 
 // --- Category picker (new-ticket step 1) -----------------------------
 
-// Title and its one-line hint belong together, tighter than the default gap.
 .LinkRobinsSupport-header--picker {
     gap: 4px;
 }
 
 .LinkRobinsSupport-pickerHint {
     margin: 0;
-    color: var(--muted-color, #888);
+    color: @muted-color;
 }
 
 .LinkRobinsSupport-categoryCards {
@@ -763,16 +706,16 @@
     width: 100%;
     text-align: left;
     padding: 16px 18px;
-    border: 1px solid var(--control-bg, rgba(0, 0, 0, 0.1));
+    border: 1px solid @control-bg;
     border-radius: 8px;
-    background: var(--body-bg, #fff);
+    background: @body-bg;
     cursor: pointer;
     transition: border-color 0.15s, box-shadow 0.15s, transform 0.05s;
 
     &:hover,
     &:focus {
-        border-color: var(--primary-color, #07adcc);
-        box-shadow: 0 2px 8px var(--shadow-color, rgba(0, 0, 0, 0.1));
+        border-color: @primary-color;
+        box-shadow: 0 2px 8px @shadow-color;
         outline: none;
     }
 
@@ -785,7 +728,7 @@
     flex: 0 0 auto;
     font-size: 1.5rem;
     line-height: 1.4;
-    color: var(--primary-color, #07adcc);
+    color: @primary-color;
     width: 32px;
     text-align: center;
 }
@@ -799,21 +742,19 @@
     display: block;
     font-weight: 700;
     font-size: 1.05rem;
-    color: var(--heading-color, var(--body-color));
+    color: @heading-color;
 }
 
 .LinkRobinsSupport-categoryCard-desc {
     display: block;
     margin-top: 4px;
-    color: var(--muted-color, #888);
+    color: @muted-color;
     font-size: 0.9rem;
     line-height: 1.4;
 }
 
 // --- Selected-category chip (new-ticket step 2) ----------------------
 
-// A breadcrumb on its own line above the title. `flex-start` keeps it at its
-// own width inside the stretch-aligned header column.
 .LinkRobinsSupport-backBtn {
     padding-left: 0;
     align-self: flex-start;
@@ -826,25 +767,21 @@
     gap: 8px;
     padding: 4px 12px;
     border-radius: 999px;
-    background: var(--control-bg, rgba(0, 0, 0, 0.05));
+    background: @control-bg;
     font-weight: 600;
     white-space: nowrap;
 }
 
 .LinkRobinsSupport-chosenCategory-icon {
-    color: var(--primary-color, #07adcc);
+    color: @primary-color;
 }
 
-// Status and assignment changes in the ticket timeline: one quiet line
-// between replies, not a card of its own.
-// Laid out as one sentence (icon, text, date) that wraps like prose, so on a
-// phone it breaks between words rather than putting each part on its own line.
 .LinkRobinsSupport-event {
     display: block;
     margin: 4px 0 4px 12px;
     padding: 4px 0;
-    color: var(--muted-color, #888);
-    font-size: calc(0.85rem * var(--lr-text-scale, 1));
+    color: @muted-color;
+    font-size: ~'calc(0.85rem * var(--lr-text-scale, 1))';
 }
 .LinkRobinsSupport-event-icon {
     width: 14px;
@@ -861,11 +798,6 @@
     }
 }
 
-// Ticket header: status, category and assignee as matching chips (same
-// height, size and weight). Colour carries the meaning: the status chip is
-// tinted by status, the category chip shows its colour as a dot, and the
-// assignee chip shows their avatar. For staff the status chip is also the
-// status picker, so it carries a caret.
 .LinkRobinsSupport-chip {
     display: inline-flex;
     align-items: center;
@@ -874,9 +806,9 @@
     padding: 0 10px;
     border: 0;
     border-radius: 999px;
-    background: var(--control-bg, rgba(0, 0, 0, 0.05));
-    color: var(--control-color, inherit);
-    font-size: calc(0.8rem * var(--lr-text-scale, 1));
+    background: @control-bg;
+    color: @control-color;
+    font-size: ~'calc(0.8rem * var(--lr-text-scale, 1))';
     font-weight: 500;
     line-height: 1;
     white-space: nowrap;
@@ -904,15 +836,13 @@
     &.is-unassigned {
         padding-left: 10px;
         font-style: italic;
-        color: var(--muted-color, #888);
+        color: @muted-color;
     }
 }
 .LinkRobinsSupport-statusDropdown,
 .LinkRobinsSupport-decisionDropdown {
     display: inline-block;
 }
-// The status chip as a dropdown toggle: Flarum wraps button content in
-// .Button-label, which must stay inline for the chip to keep its shape.
 button.LinkRobinsSupport-chip {
     cursor: pointer;
 
@@ -937,7 +867,6 @@ button.LinkRobinsSupport-chip {
     text-transform: capitalize;
 }
 
-// Assign modal: the team as a list of one-click rows.
 .LinkRobinsSupport-assignList {
     list-style: none;
     margin: 0;
@@ -954,8 +883,6 @@ button.LinkRobinsSupport-chip {
     width: 100%;
     text-align: left;
 
-    // Flarum 2 wraps button content in .Button-label > .Button-labelText;
-    // both have to stretch for the row to read left to right.
     .Button-label,
     .Button-labelText {
         display: flex;
@@ -981,18 +908,14 @@ button.LinkRobinsSupport-chip {
     flex: 1;
 }
 .LinkRobinsSupport-assignYou {
-    color: var(--muted-color, #888);
+    color: @muted-color;
 }
 .LinkRobinsSupport-assignFooter {
     margin-top: 12px;
     text-align: center;
 }
 
-// List header: the view's title on the left, search on the right; the
-// search drops under the title on a phone.
 .LinkRobinsSupport-indexHeader {
-    // The base header is a column; this one is a row, or the search box's
-    // flex-basis turns into a height.
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
@@ -1009,7 +932,7 @@ button.LinkRobinsSupport-chip {
     left: 12px;
     top: 50%;
     transform: translateY(-50%);
-    color: var(--muted-color, #888);
+    color: @muted-color;
     pointer-events: none;
 }
 .LinkRobinsSupport-search-input {
@@ -1034,7 +957,7 @@ button.LinkRobinsSupport-chip {
         width: 100%;
 
         &:hover, &:focus {
-            background: var(--control-bg, rgba(0, 0, 0, 0.05));
+            background: @control-bg;
         }
     }
 
@@ -1046,7 +969,7 @@ button.LinkRobinsSupport-chip {
     }
 
     .LinkRobinsSupport-searchResult-number {
-        color: var(--muted-color);
+        color: @muted-color;
         font-weight: 400;
         margin-right: 4px;
     }
@@ -1060,16 +983,13 @@ button.LinkRobinsSupport-chip {
 
     .LinkRobinsSupport-searchResult-cat {
         font-size: 12px;
-        color: var(--muted-color);
+        color: @muted-color;
         display: inline-flex;
         align-items: center;
         gap: 5px;
     }
 }
 
-
-// Unread: the subject goes from semibold to bold and gets a dot in the
-// forum's primary colour, the same signal Flarum gives unread discussions.
 .LinkRobinsSupport-row:not(.is-unread) .LinkRobinsSupport-row-subject {
     font-weight: 500;
 }
@@ -1082,27 +1002,22 @@ button.LinkRobinsSupport-chip {
     height: 8px;
     margin-right: 8px;
     border-radius: 50%;
-    background: var(--primary-color, #07adcc);
+    background: @primary-color;
     vertical-align: middle;
 }
 
-// Counts beside the sidebar links: small, muted, right-aligned, the way core
-// shows numbers in its own navigation. Unread own tickets use the primary
-// colour, since that one asks for attention.
 .LinkRobinsSupport-navCount {
     margin-left: auto;
     padding-left: 8px;
     font-size: 0.8em;
     font-weight: 600;
-    color: var(--muted-color, #888);
+    color: @muted-color;
 
     &.is-unread {
-        color: var(--primary-color, #07adcc);
+        color: @primary-color;
     }
 }
 
-// Priority chips (staff only, and only when not normal). Urgent borrows the
-// danger red so it reads at a glance; low recedes.
 .LinkRobinsSupport-chip--priority {
     &.is-urgent {
         background: rgba(192, 57, 43, 0.12);
@@ -1110,12 +1025,10 @@ button.LinkRobinsSupport-chip {
         font-weight: 600;
     }
     &.is-low {
-        color: var(--muted-color, #888);
+        color: @muted-color;
     }
 }
 
-// "Did this solve your problem?" for the owner of a resolved ticket, in the
-// resolved status colour so it reads as part of the same state.
 .LinkRobinsSupport-confirmSolved {
     display: flex;
     flex-wrap: wrap;
@@ -1139,10 +1052,6 @@ button.LinkRobinsSupport-chip {
 }
 
 // --- Staff stats modal ------------------------------------------------
-// Laid out like LR Birdseye's Analytics modal (its .BirdseyeDashboard rules,
-// mirrored here) so the two read as one product: keep them in step. The two
-// chart series are categorical slots 1 and 2 of the validated reference
-// palette, stepped separately for dark mode; text never takes a series colour.
 .Modal.LinkRobinsSupportStatsModal {
     max-width: 1000px;
 }
@@ -1151,7 +1060,7 @@ button.LinkRobinsSupport-chip {
     --lr-series-closed: #eb6834;
     text-align: left;
 
-    [data-theme^=dark] & {
+    & when (@config-dark-mode = true) {
         --lr-series-opened: #3987e5;
         --lr-series-closed: #d95926;
     }
@@ -1181,13 +1090,13 @@ button.LinkRobinsSupport-chip {
     }
     &-tile,
     &-card {
-        background: var(--body-bg-light, var(--body-bg));
-        border: 1px solid var(--control-bg);
-        border-radius: var(--border-radius);
+        background: @body-bg-light;
+        border: 1px solid @control-bg;
+        border-radius: @border-radius;
         padding: 12px 14px;
     }
     &-tileLabel {
-        color: var(--muted-color);
+        color: @muted-color;
         font-size: 12px;
         margin-bottom: 4px;
     }
@@ -1233,12 +1142,11 @@ button.LinkRobinsSupport-chip {
         gap: 12px;
     }
     &-span {
-        color: var(--muted-color);
+        color: @muted-color;
         font-weight: 400;
         font-size: 12px;
     }
 
-    // Inline figures inside a card, Birdseye's "Today so far" strip.
     &-strip {
         display: flex;
         flex-wrap: wrap;
@@ -1249,7 +1157,7 @@ button.LinkRobinsSupport-chip {
         font-weight: 700;
     }
     &-miniLabel {
-        color: var(--muted-color);
+        color: @muted-color;
         font-size: 12px;
     }
 
@@ -1259,7 +1167,7 @@ button.LinkRobinsSupport-chip {
         gap: 6px;
         font-weight: 400;
         font-size: 12px;
-        color: var(--muted-color);
+        color: @muted-color;
     }
     &-swatch {
         display: inline-block;
@@ -1276,8 +1184,6 @@ button.LinkRobinsSupport-chip {
         gap: 2px;
         height: 200px;
     }
-    // Each period is one hover target, tall bars or short; the tooltip is
-    // Birdseye's.
     &-chartCol {
         flex: 1 1 0;
         min-width: 0;
@@ -1305,7 +1211,6 @@ button.LinkRobinsSupport-chip {
             line-height: 1.4;
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
         }
-        // Keep the tooltip inside the card at the ends of the chart.
         &:first-child:hover::after,
         &:first-child:focus-visible::after {
             left: 0;
@@ -1319,7 +1224,7 @@ button.LinkRobinsSupport-chip {
         }
         &:hover .SupportStats-chartPair,
         &:focus-visible .SupportStats-chartPair {
-            background: var(--control-bg);
+            background: @control-bg;
         }
     }
     &-chartPair {
@@ -1329,7 +1234,7 @@ button.LinkRobinsSupport-chip {
         justify-content: center;
         gap: 2px;
         border-radius: 3px 3px 0 0;
-        border-bottom: 1px solid var(--control-bg);
+        border-bottom: 1px solid @control-bg;
     }
     &-chartBar {
         width: 100%;
@@ -1345,7 +1250,7 @@ button.LinkRobinsSupport-chip {
         margin-top: 6px;
         min-height: 1em;
         font-size: 11px;
-        color: var(--muted-color);
+        color: @muted-color;
         text-align: center;
         white-space: nowrap;
     }
@@ -1356,7 +1261,7 @@ button.LinkRobinsSupport-chip {
 
         summary {
             cursor: pointer;
-            color: var(--muted-color);
+            color: @muted-color;
         }
     }
     &-table table,
@@ -1368,12 +1273,12 @@ button.LinkRobinsSupport-chip {
         th, td {
             text-align: left;
             padding: 6px 8px;
-            border-bottom: 1px solid var(--control-bg);
+            border-bottom: 1px solid @control-bg;
         }
         th {
             font-weight: 600;
             font-size: 12px;
-            color: var(--muted-color);
+            color: @muted-color;
         }
     }
     &-tableScroll {
@@ -1389,15 +1294,9 @@ button.LinkRobinsSupport-chip {
     }
 }
 
-// The sidebar's "Support stats" item is a button (it opens a modal), dressed
-// like the link items around it: these mirror core's
-// `.sideNav .Dropdown--select .Dropdown-menu > li > a` rules, theme
-// variables included. Core only applies those where the sidebar is a plain
-// list, so this does too; on phones the list is a dropdown sheet and the
-// button keeps core's ordinary menu-item styling like its neighbours.
 @media @expand-side-nav {
     .sideNav .Dropdown--select .Dropdown-menu > li > button.LinkRobinsSupport-statsLink {
-        color: var(--sidenav-color, var(--muted-color));
+        color: @muted-color;
         gap: 15px;
         padding-left: 0;
         padding-right: 0;
@@ -1408,7 +1307,7 @@ button.LinkRobinsSupport-chip {
         &:hover,
         &:focus-visible {
             background: none;
-            color: var(--sidenav-color-hover, var(--link-color));
+            color: @link-color;
         }
     }
 }

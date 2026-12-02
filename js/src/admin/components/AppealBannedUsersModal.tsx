@@ -109,7 +109,7 @@ export default class AppealBannedUsersModal extends Modal {
 
     app.store
       .find('users', {
-        filter: { supportAppealBanned: 1 },
+        filter: { supportAppealBanned: '1' },
         page: { limit: BANNED_PAGE_LIMIT, offset },
         sort: 'username',
       })

@@ -1,4 +1,5 @@
 import app from 'flarum/forum/app';
+import LogInModal from 'flarum/forum/components/LogInModal';
 import { basePath, isGuest } from './helpers';
 
 /**
@@ -45,7 +46,7 @@ export function clearGuestTarget(): void {
  */
 export function promptLogIn(path?: string): void {
   setTarget(path || app.route('linkrobins-support.compose'));
-  app.modal.show(() => import('flarum/forum/components/LogInModal')).catch(() => clearGuestTarget());
+  app.modal.show(LogInModal);
 }
 
 /**

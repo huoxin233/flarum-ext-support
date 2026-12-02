@@ -276,8 +276,13 @@ class SupportServiceProvider extends AbstractServiceProvider
     protected static function afterCommit(callable $callback): void
     {
         try {
-            SupportTicket::query()->getConnection()->afterCommit($callback);
-        } catch (\RuntimeException) {
+            $conn = SupportTicket::query()->getConnection();
+            if (method_exists($conn, 'afterCommit')) {
+                $conn->afterCommit($callback);
+            } else {
+                $callback();
+            }
+        } catch (\Throwable) {
             $callback();
         }
     }

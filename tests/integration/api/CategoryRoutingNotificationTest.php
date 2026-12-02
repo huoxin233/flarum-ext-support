@@ -12,7 +12,6 @@ namespace LinkRobins\Support\Tests\integration\api;
 use Carbon\Carbon;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
-use PHPUnit\Framework\Attributes\Test;
 
 class CategoryRoutingNotificationTest extends TestCase
 {
@@ -172,7 +171,7 @@ class CategoryRoutingNotificationTest extends TestCase
         return $response->getStatusCode();
     }
 
-    #[Test]
+    /** @test */
     public function ticket_in_silent_category_sends_no_staff_notifications(): void
     {
         $ticketId = $this->openTicketIn(2);
@@ -185,7 +184,7 @@ class CategoryRoutingNotificationTest extends TestCase
         $this->assertEquals(0, $count, 'Silent category should produce zero new-ticket notifications.');
     }
 
-    #[Test]
+    /** @test */
     public function user_reply_in_silent_category_sends_no_staff_notifications(): void
     {
         $ticketId = $this->openTicketIn(2);
@@ -199,7 +198,7 @@ class CategoryRoutingNotificationTest extends TestCase
         $this->assertEquals(0, $count, 'User reply to unassigned ticket in silent category should produce zero notifications.');
     }
 
-    #[Test]
+    /** @test */
     public function staff_reply_in_silent_category_still_notifies_ticket_owner(): void
     {
         $ticketId = $this->openTicketIn(2);
@@ -216,7 +215,7 @@ class CategoryRoutingNotificationTest extends TestCase
         $this->assertEquals([2], $recipients, 'Staff reply in silent category must still notify the ticket owner.');
     }
 
-    #[Test]
+    /** @test */
     public function ticket_in_group_routed_category_notifies_only_that_group(): void
     {
         $ticketId = $this->openTicketIn(3);
@@ -234,7 +233,7 @@ class CategoryRoutingNotificationTest extends TestCase
         $this->assertEquals([5], $recipients, 'Group routed category should only notify members of that group.');
     }
 
-    #[Test]
+    /** @test */
     public function user_reply_to_unassigned_group_routed_ticket_notifies_only_that_group(): void
     {
         $ticketId = $this->openTicketIn(3);
@@ -251,7 +250,7 @@ class CategoryRoutingNotificationTest extends TestCase
         $this->assertEquals([5], $recipients, 'User reply to unassigned ticket routed to a group should only notify that group.');
     }
 
-    #[Test]
+    /** @test */
     public function admin_can_update_category_routing_options_via_api(): void
     {
         // 1. Set to silent
@@ -305,7 +304,7 @@ class CategoryRoutingNotificationTest extends TestCase
         $this->assertNull($this->database()->table('linkrobins_support_categories')->where('id', 1)->value('default_assigned_group_id'));
     }
 
-    #[Test]
+    /** @test */
     public function user_reopening_ticket_in_silent_category_sends_no_staff_notifications(): void
     {
         $ticketId = $this->openTicketIn(2);
@@ -324,7 +323,7 @@ class CategoryRoutingNotificationTest extends TestCase
         $this->assertEquals(0, $count, 'Reopening a ticket in a silent category must produce zero staff notifications.');
     }
 
-    #[Test]
+    /** @test */
     public function user_reopening_ticket_in_group_routed_category_notifies_only_that_group(): void
     {
         $ticketId = $this->openTicketIn(3);
@@ -346,7 +345,7 @@ class CategoryRoutingNotificationTest extends TestCase
         $this->assertEquals([5], $recipients, 'Reopening ticket in group-routed category should only notify that group.');
     }
 
-    #[Test]
+    /** @test */
     public function user_reply_to_assigned_ticket_in_silent_category_notifies_assignee(): void
     {
         $ticketId = $this->openTicketIn(2);
@@ -378,7 +377,7 @@ class CategoryRoutingNotificationTest extends TestCase
         $this->assertEquals([3], $recipients, 'User reply on assigned ticket in silent category should notify the assignee.');
     }
 
-    #[Test]
+    /** @test */
     public function routed_group_with_no_staff_falls_back_to_all_staff(): void
     {
         // Category 4 routes to Group 102 (Sales), which contains only User 6 (lacks lr-support.handle_tickets).
@@ -411,7 +410,7 @@ class CategoryRoutingNotificationTest extends TestCase
         $this->assertEquals([1, 3, 4, 5], $replyRecipients, 'Replies in category with staff-less group must fall back to all staff.');
     }
 
-    #[Test]
+    /** @test */
     public function deleted_routed_group_falls_back_to_all_staff(): void
     {
         // Create a temporary group 103 and route Category 1 to it
@@ -464,7 +463,7 @@ class CategoryRoutingNotificationTest extends TestCase
         $this->assertEquals([1, 3, 4, 5], $replyRecipients, 'Replies in category with deleted routed group must fall back to all staff.');
     }
 
-    #[Test]
+    /** @test */
     public function staff_filing_ticket_into_routed_group_is_not_self_notified(): void
     {
         // User 5 (Billing staff) opens a ticket in Category 3 (routed to Billing group).
@@ -500,7 +499,7 @@ class CategoryRoutingNotificationTest extends TestCase
         $this->assertEquals([4], $secondRecipients, 'Opening a ticket into a multi-member routed group should notify only the other group members.');
     }
 
-    #[Test]
+    /** @test */
     public function unassigning_or_demoting_assignee_in_silent_category_falls_back_to_silent(): void
     {
         $ticketId = $this->openTicketIn(2);
@@ -574,7 +573,7 @@ class CategoryRoutingNotificationTest extends TestCase
         );
     }
 
-    #[Test]
+    /** @test */
     public function staff_reply_auto_claims_group_routed_ticket_and_narrows_future_replies(): void
     {
         $this->database()->table('group_user')->insert([
@@ -616,7 +615,7 @@ class CategoryRoutingNotificationTest extends TestCase
         $this->assertEquals([5], $followUpRecipients, 'User follow-up after auto-claim must notify only the claiming staff member.');
     }
 
-    #[Test]
+    /** @test */
     public function demoted_assignee_in_group_routed_category_falls_back_to_routed_group(): void
     {
         $ticketId = $this->openTicketIn(3);
@@ -637,7 +636,7 @@ class CategoryRoutingNotificationTest extends TestCase
         $this->assertEquals([5], $replyRecipients, 'Demoted assignee in a group-routed category should fall back to the routed group, not all staff.');
     }
 
-    #[Test]
+    /** @test */
     public function staff_replying_to_own_unassigned_ticket_in_routed_group_does_not_self_notify_or_broadcast(): void
     {
         $ticketId = $this->openTicketIn(3, actorId: 5);
@@ -654,7 +653,7 @@ class CategoryRoutingNotificationTest extends TestCase
         );
     }
 
-    #[Test]
+    /** @test */
     public function status_changes_in_silent_and_group_routed_categories_respect_routing(): void
     {
         // Silent category: resolving notifies owner [2], owner confirming solved notifies nobody.
@@ -690,7 +689,7 @@ class CategoryRoutingNotificationTest extends TestCase
         $this->assertEquals([5], $billingCloseRecipients, 'Owner confirming solved in a group-routed category must notify only the routed group.');
     }
 
-    #[Test]
+    /** @test */
     public function routing_fields_are_staff_only_and_reject_nonexistent_group(): void
     {
         $invalidGroupResponse = $this->send(

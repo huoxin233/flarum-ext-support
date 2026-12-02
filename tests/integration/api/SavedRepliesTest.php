@@ -12,7 +12,6 @@ namespace LinkRobins\Support\Tests\integration\api;
 use Carbon\Carbon;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
-use PHPUnit\Framework\Attributes\Test;
 
 /**
  * Saved replies: staff can read them, only admins can change them, and
@@ -66,7 +65,7 @@ class SavedRepliesTest extends TestCase
         return [$response->getStatusCode(), json_decode((string) $response->getBody(), true)];
     }
 
-    #[Test]
+    /** @test */
     public function staff_list_saved_replies_in_their_set_order(): void
     {
         [$status, $body] = $this->call('GET', '/api/linkrobins-support-saved-replies', 3);
@@ -75,7 +74,7 @@ class SavedRepliesTest extends TestCase
         $this->assertEquals(['Fixed next release', 'Need your URL'], array_map(fn ($r) => $r['attributes']['title'], $body['data']));
     }
 
-    #[Test]
+    /** @test */
     public function a_member_sees_none(): void
     {
         [$status, $body] = $this->call('GET', '/api/linkrobins-support-saved-replies', 2);
@@ -84,7 +83,7 @@ class SavedRepliesTest extends TestCase
         $this->assertEquals([], $body['data']);
     }
 
-    #[Test]
+    /** @test */
     public function an_admin_can_add_one(): void
     {
         [$status, $body] = $this->call('POST', '/api/linkrobins-support-saved-replies', 1, ['data' => [
@@ -96,7 +95,7 @@ class SavedRepliesTest extends TestCase
         $this->assertEquals('Thanks', $body['data']['attributes']['title']);
     }
 
-    #[Test]
+    /** @test */
     public function staff_cannot_change_the_library(): void
     {
         [$status] = $this->call('POST', '/api/linkrobins-support-saved-replies', 3, ['data' => [
@@ -109,7 +108,7 @@ class SavedRepliesTest extends TestCase
         $this->assertEquals(403, $status);
     }
 
-    #[Test]
+    /** @test */
     public function a_title_is_required(): void
     {
         [$status] = $this->call('POST', '/api/linkrobins-support-saved-replies', 1, ['data' => [

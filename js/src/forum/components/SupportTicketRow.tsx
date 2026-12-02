@@ -1,8 +1,8 @@
 import app from 'flarum/forum/app';
 import Component, { ComponentAttrs } from 'flarum/common/Component';
 import Link from 'flarum/common/components/Link';
-import Avatar from 'flarum/common/components/Avatar';
-import Icon from 'flarum/common/components/Icon';
+import avatar from 'flarum/common/helpers/avatar';
+import icon from 'flarum/common/helpers/icon';
 import ItemList from 'flarum/common/utils/ItemList';
 import extractText from 'flarum/common/utils/extractText';
 import { formatDate } from '../utils/helpers';
@@ -45,7 +45,7 @@ export default class SupportTicketRow extends Component<ISupportTicketRowAttrs> 
           <div className="LinkRobinsSupport-row-meta">
             {cat && (
               <span className="LinkRobinsSupport-row-cat">
-                <span className="LinkRobinsSupport-chip-dot" style={{ background: cat.color() || 'var(--muted-color)' }} />
+                <span className="LinkRobinsSupport-chip-dot" style={{ background: cat.color() || '#888' }} />
                 {cat.name()}
               </span>
             )}
@@ -69,7 +69,7 @@ export default class SupportTicketRow extends Component<ISupportTicketRowAttrs> 
     if (!assignee) {
       return (
         <span className="LinkRobinsSupport-chip LinkRobinsSupport-chip--assignee is-unassigned">
-          <Icon name="fas fa-user-slash" />
+          {icon('fas fa-user-slash')}
           {app.translator.trans('linkrobins-support.forum.index.unassigned')}
         </span>
       );
@@ -80,7 +80,7 @@ export default class SupportTicketRow extends Component<ISupportTicketRowAttrs> 
         className="LinkRobinsSupport-chip LinkRobinsSupport-chip--assignee"
         title={extractText(app.translator.trans('linkrobins-support.forum.index.assigned_to', { name }))}
       >
-        <Avatar user={assignee} />
+        {avatar(assignee)}
         {name}
       </span>
     );

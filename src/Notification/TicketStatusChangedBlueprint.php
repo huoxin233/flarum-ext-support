@@ -3,12 +3,11 @@
 namespace LinkRobins\Support\Notification;
 
 use Flarum\Database\AbstractModel;
-use Flarum\Locale\TranslatorInterface;
-use Flarum\Notification\AlertableInterface;
 use Flarum\Notification\Blueprint\BlueprintInterface;
 use Flarum\Notification\MailableInterface;
 use Flarum\User\User;
 use LinkRobins\Support\SupportTicket;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Fired when someone deliberately changes a ticket's status -- picking a new
@@ -21,7 +20,7 @@ use LinkRobins\Support\SupportTicket;
  * transitions happen on the model, this fires from the API resource, so the
  * two never overlap.
  */
-class TicketStatusChangedBlueprint implements BlueprintInterface, AlertableInterface, MailableInterface
+class TicketStatusChangedBlueprint implements BlueprintInterface, MailableInterface
 {
     public function __construct(
         public SupportTicket $ticket,
@@ -41,6 +40,7 @@ class TicketStatusChangedBlueprint implements BlueprintInterface, AlertableInter
         return $this->ticket;
     }
 
+    /** @return array<string, mixed> */
     public function getData(): array
     {
         return [
@@ -76,7 +76,8 @@ class TicketStatusChangedBlueprint implements BlueprintInterface, AlertableInter
         return $translator->trans('linkrobins-support.email.status_changed_body_generic', ['status' => $status]);
     }
 
-    public function getEmailViews(): array
+    /** @return array<string, string> */
+    public function getEmailView(): array
     {
         return [
             'text' => 'linkrobins-support::emails.plain.status_changed',

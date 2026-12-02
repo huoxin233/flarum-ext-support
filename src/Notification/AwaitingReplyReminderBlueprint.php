@@ -3,18 +3,17 @@
 namespace LinkRobins\Support\Notification;
 
 use Flarum\Database\AbstractModel;
-use Flarum\Locale\TranslatorInterface;
-use Flarum\Notification\AlertableInterface;
 use Flarum\Notification\Blueprint\BlueprintInterface;
 use Flarum\Notification\MailableInterface;
 use Flarum\User\User;
 use LinkRobins\Support\SupportTicket;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * A one-off nudge to a ticket's owner when staff have been waiting on their
  * reply for a while. Sent by the forum, not by a person, so it has no sender.
  */
-class AwaitingReplyReminderBlueprint implements BlueprintInterface, AlertableInterface, MailableInterface
+class AwaitingReplyReminderBlueprint implements BlueprintInterface, MailableInterface
 {
     public function __construct(
         public SupportTicket $ticket,
@@ -31,6 +30,7 @@ class AwaitingReplyReminderBlueprint implements BlueprintInterface, AlertableInt
         return $this->ticket;
     }
 
+    /** @return array<string, mixed> */
     public function getData(): array
     {
         return [
@@ -38,7 +38,8 @@ class AwaitingReplyReminderBlueprint implements BlueprintInterface, AlertableInt
         ];
     }
 
-    public function getEmailViews(): array
+    /** @return array<string, string> */
+    public function getEmailView(): array
     {
         return [
             'text' => 'linkrobins-support::emails.plain.awaiting_reminder',

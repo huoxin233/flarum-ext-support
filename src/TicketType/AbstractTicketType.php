@@ -12,7 +12,9 @@ abstract class AbstractTicketType implements TicketTypeInterface
 {
     public function id(): string
     {
-        return defined('static::ID') ? static::ID : '';
+        $const = static::class.'::ID';
+
+        return defined($const) ? (string) constant($const) : '';
     }
 
 
@@ -46,6 +48,9 @@ abstract class AbstractTicketType implements TicketTypeInterface
         return false;
     }
 
+    /**
+     * @return array{ok: bool, reason?: string, message?: string, meta?: array<string, mixed>}|null
+     */
     public function checkRateLimit(User $actor, SupportCategory $category, RateLimiter $limiter): ?array
     {
         return null;

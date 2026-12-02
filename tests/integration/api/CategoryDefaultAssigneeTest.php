@@ -13,7 +13,6 @@ use Carbon\Carbon;
 use Flarum\Group\Group;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
-use PHPUnit\Framework\Attributes\Test;
 
 /**
  * A category can route its new tickets to one staff member. When it does, that
@@ -138,7 +137,7 @@ class CategoryDefaultAssigneeTest extends TestCase
         return $value === null ? null : (int) $value;
     }
 
-    #[Test]
+    /** @test */
     public function a_routed_category_assigns_the_ticket_to_its_default_assignee(): void
     {
         $ticketId = $this->openTicketIn(2);
@@ -146,7 +145,7 @@ class CategoryDefaultAssigneeTest extends TestCase
         $this->assertEquals(4, $this->assigneeOf($ticketId));
     }
 
-    #[Test]
+    /** @test */
     public function a_routed_category_notifies_only_the_assignee(): void
     {
         $ticketId = $this->openTicketIn(2);
@@ -154,7 +153,7 @@ class CategoryDefaultAssigneeTest extends TestCase
         $this->assertEquals([4], $this->notifiedAbout($ticketId), 'Routing a category should keep the rest of the staff out of it.');
     }
 
-    #[Test]
+    /** @test */
     public function an_unrouted_category_leaves_the_ticket_unassigned(): void
     {
         $ticketId = $this->openTicketIn(1);
@@ -162,7 +161,7 @@ class CategoryDefaultAssigneeTest extends TestCase
         $this->assertNull($this->assigneeOf($ticketId));
     }
 
-    #[Test]
+    /** @test */
     public function an_unrouted_category_notifies_every_staff_member(): void
     {
         $ticketId = $this->openTicketIn(1);
@@ -172,7 +171,7 @@ class CategoryDefaultAssigneeTest extends TestCase
         $this->assertEquals([1, 3, 4], $this->notifiedAbout($ticketId));
     }
 
-    #[Test]
+    /** @test */
     public function a_default_assignee_who_is_no_longer_staff_falls_back_to_everyone(): void
     {
         // Category 3 points at user 5, who has no staff permission at all --
@@ -185,7 +184,7 @@ class CategoryDefaultAssigneeTest extends TestCase
         $this->assertEquals([1, 3, 4], $this->notifiedAbout($ticketId), 'Stale routing must fail open to the whole staff list.');
     }
 
-    #[Test]
+    /** @test */
     public function a_staff_member_filing_into_their_own_queue_is_not_notified(): void
     {
         // User 4 files into the category routed to user 4. They are assigned
@@ -198,7 +197,7 @@ class CategoryDefaultAssigneeTest extends TestCase
         $this->assertEquals([], $this->notifiedAbout($ticketId));
     }
 
-    #[Test]
+    /** @test */
     public function opening_a_ticket_sends_exactly_one_notification_per_recipient(): void
     {
         // The opening message is posted as a reply, so before this was guarded
@@ -218,7 +217,7 @@ class CategoryDefaultAssigneeTest extends TestCase
         $this->assertEquals(4, (int) $rows[0]->user_id);
     }
 
-    #[Test]
+    /** @test */
     public function a_later_reply_still_notifies(): void
     {
         // Guards the opening-message suppression against over-reaching: only
@@ -251,7 +250,7 @@ class CategoryDefaultAssigneeTest extends TestCase
         $this->assertEquals([1, 3, 4], $replyNotifications);
     }
 
-    #[Test]
+    /** @test */
     public function an_admin_can_route_a_category_at_a_staff_member(): void
     {
         $response = $this->send(
@@ -271,7 +270,7 @@ class CategoryDefaultAssigneeTest extends TestCase
         $this->assertEquals(3, (int) $this->database()->table('linkrobins_support_categories')->where('id', 1)->value('default_assignee_id'));
     }
 
-    #[Test]
+    /** @test */
     public function a_category_cannot_be_routed_at_a_non_staff_user(): void
     {
         $response = $this->send(
@@ -291,7 +290,7 @@ class CategoryDefaultAssigneeTest extends TestCase
         $this->assertNull($this->database()->table('linkrobins_support_categories')->where('id', 1)->value('default_assignee_id'));
     }
 
-    #[Test]
+    /** @test */
     public function routing_can_be_cleared_back_to_nobody(): void
     {
         $response = $this->send(
@@ -311,7 +310,7 @@ class CategoryDefaultAssigneeTest extends TestCase
         $this->assertNull($this->database()->table('linkrobins_support_categories')->where('id', 2)->value('default_assignee_id'));
     }
 
-    #[Test]
+    /** @test */
     public function a_non_staff_user_cannot_see_who_a_category_routes_to(): void
     {
         // The category list is public to anyone opening a ticket. Which human
@@ -328,7 +327,7 @@ class CategoryDefaultAssigneeTest extends TestCase
         }
     }
 
-    #[Test]
+    /** @test */
     public function staff_can_see_who_a_category_routes_to(): void
     {
         $response = $this->send(
@@ -343,7 +342,7 @@ class CategoryDefaultAssigneeTest extends TestCase
         $this->assertEquals('4', $routed['relationships']['defaultAssignee']['data']['id'] ?? null);
     }
 
-    #[Test]
+    /** @test */
     public function the_staff_filter_lists_staff_only(): void
     {
         $response = $this->send(
@@ -362,7 +361,7 @@ class CategoryDefaultAssigneeTest extends TestCase
         $this->assertEquals([1, 3, 4], $ids, 'The picker must offer exactly the users the notifier treats as staff.');
     }
 
-    #[Test]
+    /** @test */
     public function the_staff_filter_is_ignored_for_non_staff(): void
     {
         // Otherwise it is a free "list every moderator on this forum" query.
@@ -383,7 +382,7 @@ class CategoryDefaultAssigneeTest extends TestCase
         $this->assertContains(5, $ids, 'A non-staff actor must not get a filtered-down staff list.');
     }
 
-    #[Test]
+    /** @test */
     public function group_ids_used_by_this_test_match_flarum(): void
     {
         // Guards the fixtures above: if core ever renumbered the admin group,

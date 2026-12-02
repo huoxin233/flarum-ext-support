@@ -10,7 +10,6 @@
 namespace LinkRobins\Support\Tests\unit;
 
 use Carbon\Carbon;
-use Flarum\Locale\TranslatorInterface;
 use Flarum\Settings\SettingsRepositoryInterface;
 use Flarum\User\User;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
@@ -20,7 +19,7 @@ use LinkRobins\Support\TicketType\TicketTypeInterface;
 use LinkRobins\Support\TicketType\TicketTypeManager;
 use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryTestCase;
-use PHPUnit\Framework\Attributes\Test;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 class RateLimiterCacheTest extends MockeryTestCase
 {
@@ -54,7 +53,7 @@ class RateLimiterCacheTest extends MockeryTestCase
         return $category;
     }
 
-    #[Test]
+    /** @test */
     public function general_check_uses_cache_remember(): void
     {
         $settings = m::mock(SettingsRepositoryInterface::class);
@@ -78,7 +77,7 @@ class RateLimiterCacheTest extends MockeryTestCase
         $this->assertEquals(RateLimiter::REASON_OK, $result['reason']);
     }
 
-    #[Test]
+    /** @test */
     public function general_check_fails_when_cached_count_exceeds_limit(): void
     {
         $settings = m::mock(SettingsRepositoryInterface::class);
@@ -104,7 +103,7 @@ class RateLimiterCacheTest extends MockeryTestCase
         $this->assertEquals(5, $result['meta']['limit']);
     }
 
-    #[Test]
+    /** @test */
     public function appeal_check_uses_cache_remember_for_open_and_window_counts(): void
     {
         $settings = m::mock(SettingsRepositoryInterface::class);
@@ -132,7 +131,7 @@ class RateLimiterCacheTest extends MockeryTestCase
         $this->assertEquals(RateLimiter::REASON_OK, $result['reason']);
     }
 
-    #[Test]
+    /** @test */
     public function fresh_check_bypasses_cache_remember(): void
     {
         $settings = m::mock(SettingsRepositoryInterface::class);
@@ -175,7 +174,7 @@ class RateLimiterCacheTest extends MockeryTestCase
         $this->assertEquals(3, $appeal['meta']['count']);
     }
 
-    #[Test]
+    /** @test */
     public function clear_user_quota_cache_forgets_all_user_keys(): void
     {
         $settings = m::mock(SettingsRepositoryInterface::class);

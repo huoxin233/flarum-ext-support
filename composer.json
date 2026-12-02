@@ -22,19 +22,16 @@
         }
     ],
     "require": {
-        "php": "^8.3",
-        "flarum/core": "^2.0"
+        "php": "^8.1",
+        "flarum/core": "^1.8"
     },
     "require-dev": {
-        "flarum/testing": "^2.0",
-        "flarum/phpstan": "^2.0",
-        "flarum/realtime": "^2.0"
+        "flarum/testing": "^1.0",
+        "flarum/phpstan": "^1.0"
     },
-    "minimum-stability": "beta",
     "prefer-stable": true,
     "suggest": {
-        "fof/upload": "For file attachments on tickets and replies. The support extension automatically renders an 'Attach files' button when this is installed.",
-        "flarum/realtime": "For live updates: new replies and ticket changes appear without reloading the page."
+        "fof/upload": "For file attachments on tickets and replies. The support extension automatically renders an 'Attach files' button when this is installed."
     },
     "autoload": {
         "psr-4": {

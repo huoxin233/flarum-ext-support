@@ -12,7 +12,6 @@ namespace LinkRobins\Support\Tests\integration\api;
 use Carbon\Carbon;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
-use PHPUnit\Framework\Attributes\Test;
 
 /**
  * The staff work queues: "Assigned to me" and "Unassigned". Also that the
@@ -76,27 +75,27 @@ class AssignedFilterTest extends TestCase
         return $ids;
     }
 
-    #[Test]
+    /** @test */
     public function assigned_to_me_lists_only_the_actors_tickets(): void
     {
         $this->assertEquals([1, 4], $this->idsFor(3, ['assigned' => 'me']));
         $this->assertEquals([2], $this->idsFor(4, ['assigned' => 'me']));
     }
 
-    #[Test]
+    /** @test */
     public function unassigned_lists_tickets_nobody_has_claimed(): void
     {
         $this->assertEquals([3], $this->idsFor(3, ['assigned' => 'none']));
     }
 
-    #[Test]
+    /** @test */
     public function the_queue_view_can_leave_closed_tickets_out(): void
     {
         // What the forum's "Assigned to me" view sends.
         $this->assertEquals([1], $this->idsFor(3, ['assigned' => 'me', '-status' => 'closed']));
     }
 
-    #[Test]
+    /** @test */
     public function a_member_still_sees_only_their_own_tickets(): void
     {
         // Member 2 owns all four. The filter narrows, it never widens.
@@ -104,19 +103,19 @@ class AssignedFilterTest extends TestCase
         $this->assertEquals([], $this->idsFor(2, ['assigned' => 'me']));
     }
 
-    #[Test]
+    /** @test */
     public function unassigned_synonym_lists_tickets_nobody_has_claimed(): void
     {
         $this->assertEquals([3], $this->idsFor(3, ['assigned' => 'unassigned']));
     }
 
-    #[Test]
+    /** @test */
     public function assigned_lists_tickets_that_have_an_assignee(): void
     {
         $this->assertEquals([1, 2, 4], $this->idsFor(3, ['assigned' => 'assigned']));
     }
 
-    #[Test]
+    /** @test */
     public function negated_assigned_lists_unassigned_tickets(): void
     {
         $this->assertEquals([3], $this->idsFor(3, ['-assigned' => 'assigned']));

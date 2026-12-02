@@ -3,12 +3,11 @@
 namespace LinkRobins\Support\Notification;
 
 use Flarum\Database\AbstractModel;
-use Flarum\Locale\TranslatorInterface;
-use Flarum\Notification\AlertableInterface;
 use Flarum\Notification\Blueprint\BlueprintInterface;
 use Flarum\Notification\MailableInterface;
 use Flarum\User\User;
 use LinkRobins\Support\SupportTicket;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Notification fired when a new ticket is opened. Recipients are chosen by
@@ -20,7 +19,7 @@ use LinkRobins\Support\SupportTicket;
  * (rare but possible for testing or for them to track their own
  * issues), the dispatcher excludes them from the recipient list.
  */
-class NewSupportTicketBlueprint implements BlueprintInterface, AlertableInterface, MailableInterface
+class NewSupportTicketBlueprint implements BlueprintInterface, MailableInterface
 {
     public function __construct(
         public SupportTicket $ticket
@@ -37,6 +36,7 @@ class NewSupportTicketBlueprint implements BlueprintInterface, AlertableInterfac
         return $this->ticket;
     }
 
+    /** @return array<string, mixed> */
     public function getData(): array
     {
         return [
@@ -45,7 +45,8 @@ class NewSupportTicketBlueprint implements BlueprintInterface, AlertableInterfac
         ];
     }
 
-    public function getEmailViews(): array
+    /** @return array<string, string> */
+    public function getEmailView(): array
     {
         return [
             'text' => 'linkrobins-support::emails.plain.new_ticket',

@@ -2,8 +2,8 @@ import app from 'flarum/forum/app';
 import Component from 'flarum/common/Component';
 import Button from 'flarum/common/components/Button';
 import Dropdown from 'flarum/common/components/Dropdown';
-import Avatar from 'flarum/common/components/Avatar';
-import Icon from 'flarum/common/components/Icon';
+import avatar from 'flarum/common/helpers/avatar';
+import icon from 'flarum/common/helpers/icon';
 import ItemList from 'flarum/common/utils/ItemList';
 import extractText from 'flarum/common/utils/extractText';
 import { statusChip, statusClass, statusLabel, decisionLabel, priorityChip } from '../utils/status';
@@ -69,7 +69,7 @@ export default class TicketHeader extends Component {
       items.add(
         'deleted',
         <span className="LinkRobinsSupport-reply-deletedBadge">
-          <Icon name="fas fa-trash" /> {app.translator.trans('linkrobins-support.forum.show.deleted_badge')}
+          {icon('fas fa-trash')} {app.translator.trans('linkrobins-support.forum.show.deleted_badge')}
         </span>,
         80
       );
@@ -79,7 +79,7 @@ export default class TicketHeader extends Component {
       items.add(
         'category',
         <span className="LinkRobinsSupport-chip LinkRobinsSupport-chip--category">
-          <span className="LinkRobinsSupport-chip-dot" style={{ background: category.color() || 'var(--muted-color)' }} />
+          <span className="LinkRobinsSupport-chip-dot" style={{ background: category.color() || '#888' }} />
           {category.name()}
         </span>,
         70
@@ -179,12 +179,12 @@ export default class TicketHeader extends Component {
           app.translator.trans('linkrobins-support.forum.show.assigned_to_name', { name: assigned.displayName() || assigned.username() })
         )}
       >
-        <Avatar user={assigned} />
+        {avatar(assigned)}
         {assigned.displayName() || assigned.username()}
       </span>
     ) : (
       <span className="LinkRobinsSupport-chip LinkRobinsSupport-chip--assignee is-unassigned">
-        <Icon name="fas fa-user-slash" />
+        {icon('fas fa-user-slash')}
         {app.translator.trans('linkrobins-support.forum.show.unassigned')}
       </span>
     );

@@ -1,6 +1,8 @@
 import app from 'flarum/forum/app';
 import Component from 'flarum/common/Component';
 import Button from 'flarum/common/components/Button';
+import LogInModal from 'flarum/forum/components/LogInModal';
+import SignUpModal from 'flarum/forum/components/SignUpModal';
 
 /**
  * What a logged-out visitor sees on any support page, in place of a list or a
@@ -15,11 +17,11 @@ export default class SupportGuestPrompt extends Component<{ message?: string }> 
       <div className="LinkRobinsSupport-empty LinkRobinsSupport-guest">
         <p className="LinkRobinsSupport-guestText">{this.attrs.message || app.translator.trans('linkrobins-support.forum.guest.message')}</p>
         <div className="LinkRobinsSupport-guestActions">
-          <Button className="Button Button--primary" onclick={() => app.modal.show(() => import('flarum/forum/components/LogInModal'))}>
+          <Button className="Button Button--primary" onclick={() => app.modal.show(LogInModal)}>
             {app.translator.trans('linkrobins-support.forum.guest.log_in')}
           </Button>
           {canSignUp && (
-            <Button className="Button" onclick={() => app.modal.show(() => import('flarum/forum/components/SignUpModal'))}>
+            <Button className="Button" onclick={() => app.modal.show(SignUpModal)}>
               {app.translator.trans('linkrobins-support.forum.guest.sign_up')}
             </Button>
           )}

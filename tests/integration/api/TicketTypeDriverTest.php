@@ -14,13 +14,12 @@ use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
 use Flarum\User\User;
 use LinkRobins\Support\Extend\TicketType as TicketTypeExtend;
+use LinkRobins\Support\Exception\SupportApiException;
 use LinkRobins\Support\RateLimiter;
 use LinkRobins\Support\SupportCategory;
 use LinkRobins\Support\SupportTicket;
 use LinkRobins\Support\TicketType\AbstractTicketType;
 use LinkRobins\Support\TicketType\TicketTypeManager;
-use PHPUnit\Framework\Attributes\Test;
-use Tobyz\JsonApiServer\Exception\BadRequestException;
 
 class TicketTypeDriverTest extends TestCase
 {
@@ -118,7 +117,7 @@ class TicketTypeDriverTest extends TestCase
         ];
     }
 
-    #[Test]
+    /** @test */
     public function standard_ticket_type_has_no_initial_decision_and_allows_reopening(): void
     {
         $response = $this->send(
@@ -156,7 +155,7 @@ class TicketTypeDriverTest extends TestCase
         $this->assertTrue($showData['data']['attributes']['canReopen']);
     }
 
-    #[Test]
+    /** @test */
     public function appeal_ticket_type_sets_pending_decision_and_forbids_reopening(): void
     {
         $response = $this->send(
@@ -194,7 +193,7 @@ class TicketTypeDriverTest extends TestCase
         $this->assertFalse($showData['data']['attributes']['canReopen']);
     }
 
-    #[Test]
+    /** @test */
     public function custom_ticket_type_registered_via_extender_is_executed(): void
     {
         $response = $this->send(
@@ -233,7 +232,7 @@ class TicketTypeDriverTest extends TestCase
         $this->assertFalse($showData['data']['attributes']['canReopen']);
     }
 
-    #[Test]
+    /** @test */
     public function custom_ticket_type_lifecycle_hooks_are_triggered_on_creation(): void
     {
         CustomTestTicketType::resetState();
@@ -250,7 +249,7 @@ class TicketTypeDriverTest extends TestCase
         $this->assertTrue(CustomTestTicketType::$onCreatedCalled);
     }
 
-    #[Test]
+    /** @test */
     public function custom_ticket_type_on_creating_hook_can_reject_invalid_submission(): void
     {
         CustomTestTicketType::resetState();
@@ -269,7 +268,7 @@ class TicketTypeDriverTest extends TestCase
         $this->assertEquals(400, $response->getStatusCode());
     }
 
-    #[Test]
+    /** @test */
     public function custom_ticket_type_on_decided_hook_is_triggered_on_decision_change(): void
     {
         CustomTestTicketType::resetState();
@@ -299,7 +298,7 @@ class TicketTypeDriverTest extends TestCase
         $this->assertEquals('accepted', CustomTestTicketType::$decidedTo);
     }
 
-    #[Test]
+    /** @test */
     public function custom_ticket_type_can_create_controls_category_attribute_and_rejection(): void
     {
         CustomTestTicketType::resetState();
@@ -329,7 +328,7 @@ class TicketTypeDriverTest extends TestCase
         );
     }
 
-    #[Test]
+    /** @test */
     public function custom_ticket_type_can_define_custom_rate_limit(): void
     {
         CustomTestTicketType::resetState();
@@ -346,7 +345,7 @@ class TicketTypeDriverTest extends TestCase
         $this->assertStringContainsString('Custom rate limit exceeded', (string) $response->getBody());
     }
 
-    #[Test]
+    /** @test */
     public function category_with_allowed_group_ids_restricts_creation_to_group_members(): void
     {
         // User 2 (not in group 100) should be rejected with 403
@@ -384,7 +383,7 @@ class TicketTypeDriverTest extends TestCase
         $this->assertEquals(201, $adminResponse->getStatusCode());
     }
 
-    #[Test]
+    /** @test */
     public function category_with_null_allowed_group_ids_allows_all_eligible_users(): void
     {
         // Category 1 has allowed_group_ids = null (default), normal user 2 can create
@@ -398,7 +397,7 @@ class TicketTypeDriverTest extends TestCase
         $this->assertEquals(201, $response->getStatusCode());
     }
 
-    #[Test]
+    /** @test */
     public function category_with_member_group_allows_authenticated_users(): void
     {
         // Category 5 allows group 3 (Members). Normal authenticated user 2 should pass.
@@ -412,7 +411,7 @@ class TicketTypeDriverTest extends TestCase
         $this->assertEquals(201, $response->getStatusCode());
     }
 
-    #[Test]
+    /** @test */
     public function ticket_search_supports_filter_ticket_type(): void
     {
         $ticketStandardId = $this->database()->table('linkrobins_support_tickets')->insertGetId([
@@ -482,7 +481,7 @@ class TicketTypeDriverTest extends TestCase
         $this->assertNotContains((string) $ticketCustomId, $standardIds);
     }
 
-    #[Test]
+    /** @test */
     public function on_status_changed_hook_is_called_when_ticket_status_changes(): void
     {
         CustomTestTicketType::resetState();
@@ -516,7 +515,7 @@ class TicketTypeDriverTest extends TestCase
         $this->assertEquals(SupportTicket::STATUS_OPEN, CustomTestTicketType::$statusChangedFrom);
     }
 
-    #[Test]
+    /** @test */
     public function driver_exception_in_on_status_changed_hook_does_not_break_request(): void
     {
         CustomTestTicketType::resetState();
@@ -554,7 +553,7 @@ class TicketTypeDriverTest extends TestCase
         );
     }
 
-    #[Test]
+    /** @test */
     public function clearing_decision_to_null_does_not_fail_decision_listener(): void
     {
         CustomTestTicketType::resetState();
@@ -567,7 +566,7 @@ class TicketTypeDriverTest extends TestCase
         $this->assertNull(CustomTestTicketType::$decidedTo);
     }
 
-    #[Test]
+    /** @test */
     public function driver_exception_in_on_decided_hook_does_not_break_request(): void
     {
         CustomTestTicketType::resetState();
@@ -583,7 +582,7 @@ class TicketTypeDriverTest extends TestCase
         );
     }
 
-    #[Test]
+    /** @test */
     public function guests_cannot_create_tickets_in_any_category(): void
     {
         $response = $this->send(
@@ -595,7 +594,7 @@ class TicketTypeDriverTest extends TestCase
         $this->assertFalse($body['data']['attributes']['canCreate']);
     }
 
-    #[Test]
+    /** @test */
     public function ticket_type_manager_memoizes_driver_instances(): void
     {
         /** @var TicketTypeManager $manager */
@@ -620,7 +619,7 @@ class TicketTypeDriverTest extends TestCase
         );
     }
 
-    #[Test]
+    /** @test */
     public function unregistered_ticket_type_is_rejected(): void
     {
         $response = $this->patchCategory(1, ['ticketType' => 'apeal']);
@@ -629,7 +628,7 @@ class TicketTypeDriverTest extends TestCase
         $this->assertEquals('standard', $this->database()->table('linkrobins_support_categories')->where('id', 1)->value('ticket_type'));
     }
 
-    #[Test]
+    /** @test */
     public function registered_custom_ticket_type_can_be_assigned(): void
     {
         $response = $this->patchCategory(1, ['ticketType' => CustomTestTicketType::ID]);
@@ -638,7 +637,7 @@ class TicketTypeDriverTest extends TestCase
         $this->assertEquals(CustomTestTicketType::ID, $this->database()->table('linkrobins_support_categories')->where('id', 1)->value('ticket_type'));
     }
 
-    #[Test]
+    /** @test */
     public function legacy_is_appeal_write_maps_to_ticket_type(): void
     {
         $response = $this->patchCategory(1, ['isAppeal' => true]);
@@ -650,7 +649,7 @@ class TicketTypeDriverTest extends TestCase
         $this->assertEquals('standard', $this->database()->table('linkrobins_support_categories')->where('id', 1)->value('ticket_type'));
     }
 
-    #[Test]
+    /** @test */
     public function explicit_ticket_type_wins_over_legacy_is_appeal(): void
     {
         $response = $this->patchCategory(1, ['isAppeal' => true, 'ticketType' => CustomTestTicketType::ID]);
@@ -659,7 +658,7 @@ class TicketTypeDriverTest extends TestCase
         $this->assertEquals(CustomTestTicketType::ID, $this->database()->table('linkrobins_support_categories')->where('id', 1)->value('ticket_type'));
     }
 
-    #[Test]
+    /** @test */
     public function category_exposes_the_decisions_its_ticket_type_accepts(): void
     {
         $standard = json_decode((string) $this->send($this->request('GET', '/api/linkrobins-support-categories/1', ['authenticatedAs' => 3]))->getBody(), true);
@@ -700,7 +699,7 @@ class TicketTypeDriverTest extends TestCase
         );
     }
 
-    #[Test]
+    /** @test */
     public function a_decision_the_ticket_type_does_not_take_is_rejected(): void
     {
         $ticketId = $this->insertTicket(1);
@@ -711,7 +710,7 @@ class TicketTypeDriverTest extends TestCase
         $this->assertNull($this->database()->table('linkrobins_support_tickets')->where('id', $ticketId)->value('decision'));
     }
 
-    #[Test]
+    /** @test */
     public function a_decision_is_checked_against_the_category_the_ticket_moves_to(): void
     {
         // Standard -> appeal in one request: the appeal type takes the decision.
@@ -731,7 +730,7 @@ class TicketTypeDriverTest extends TestCase
         $this->assertEquals('pending', $this->database()->table('linkrobins_support_tickets')->where('id', $ticketId)->value('decision'));
     }
 
-    #[Test]
+    /** @test */
     public function lifecycle_hooks_follow_the_category_the_ticket_moved_to(): void
     {
         CustomTestTicketType::resetState();
@@ -749,7 +748,7 @@ class TicketTypeDriverTest extends TestCase
         $this->assertEquals(SupportTicket::STATUS_IN_PROGRESS, CustomTestTicketType::$statusChangedTo);
     }
 
-    #[Test]
+    /** @test */
     public function ticket_type_manager_lists_appeal_like_types(): void
     {
         /** @var TicketTypeManager $manager */
@@ -829,7 +828,7 @@ class CustomTestTicketType extends AbstractTicketType
         self::$onCreatingCalled = true;
 
         if (isset($data['attributes']['require_code']) && empty($data['attributes']['verification_code'])) {
-            throw new BadRequestException('verification_code is required');
+            throw new SupportApiException('verification_code is required', 400);
         }
     }
 

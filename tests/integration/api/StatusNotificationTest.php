@@ -13,7 +13,6 @@ use Carbon\Carbon;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
 use LinkRobins\Support\SupportTicket;
-use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -101,21 +100,21 @@ class StatusNotificationTest extends TestCase
     private const STATUS = 'linkrobinsSupportTicketStatusChanged';
     private const ASSIGNED = 'linkrobinsSupportTicketAssigned';
 
-    #[Test]
+    /** @test */
     public function closing_a_ticket_notifies_the_person_who_opened_it(): void
     {
         $this->assertEquals(200, $this->setStatus(3, 'closed'));
         $this->assertEquals([2], $this->notifiedOf(self::STATUS));
     }
 
-    #[Test]
+    /** @test */
     public function resolving_a_ticket_notifies_the_person_who_opened_it(): void
     {
         $this->assertEquals(200, $this->setStatus(3, 'resolved'));
         $this->assertEquals([2], $this->notifiedOf(self::STATUS));
     }
 
-    #[Test]
+    /** @test */
     public function a_status_change_does_not_notify_other_staff(): void
     {
         // Staff coordinate through the ticket itself; a status change is for
@@ -124,7 +123,7 @@ class StatusNotificationTest extends TestCase
         $this->assertEquals([2], $this->notifiedOf(self::STATUS));
     }
 
-    #[Test]
+    /** @test */
     public function the_person_making_the_change_is_never_notified(): void
     {
         // Staff member 3 changes it; 3 must not hear about their own action.
@@ -132,7 +131,7 @@ class StatusNotificationTest extends TestCase
         $this->assertNotContains(3, $this->notifiedOf(self::STATUS));
     }
 
-    #[Test]
+    /** @test */
     public function an_owner_reopening_their_ticket_notifies_staff(): void
     {
         $this->setStatus(3, 'closed');
@@ -144,7 +143,7 @@ class StatusNotificationTest extends TestCase
         $this->assertEquals([1, 3, 4], $this->notifiedOf(self::STATUS));
     }
 
-    #[Test]
+    /** @test */
     public function an_owner_reopening_an_assigned_ticket_notifies_only_the_assignee(): void
     {
         $this->database()->table('linkrobins_support_tickets')->where('id', 1)->update(['assigned_staff_id' => 4]);
@@ -156,7 +155,7 @@ class StatusNotificationTest extends TestCase
         $this->assertEquals([4], $this->notifiedOf(self::STATUS), 'A reopened ticket should follow the same radius as a new one.');
     }
 
-    #[Test]
+    /** @test */
     public function setting_the_same_status_again_notifies_nobody(): void
     {
         $this->setStatus(3, 'resolved');
@@ -167,7 +166,7 @@ class StatusNotificationTest extends TestCase
         $this->assertEquals([], $this->notifiedOf(self::STATUS));
     }
 
-    #[Test]
+    /** @test */
     public function replying_moves_the_status_without_a_status_notification(): void
     {
         // A staff reply takes an open ticket to in progress. The owner is
@@ -192,7 +191,7 @@ class StatusNotificationTest extends TestCase
         $this->assertEquals([], $this->notifiedOf(self::STATUS), 'but it must not also send a status notification');
     }
 
-    #[Test]
+    /** @test */
     public function assigning_a_ticket_to_someone_notifies_them(): void
     {
         $response = $this->send(
@@ -209,7 +208,7 @@ class StatusNotificationTest extends TestCase
         $this->assertEquals([4], $this->notifiedOf(self::ASSIGNED));
     }
 
-    #[Test]
+    /** @test */
     public function claiming_a_ticket_yourself_notifies_nobody(): void
     {
         $this->send(
@@ -225,7 +224,7 @@ class StatusNotificationTest extends TestCase
         $this->assertEquals([], $this->notifiedOf(self::ASSIGNED), 'you already know you claimed it');
     }
 
-    #[Test]
+    /** @test */
     public function unassigning_notifies_nobody(): void
     {
         $this->database()->table('linkrobins_support_tickets')->where('id', 1)->update(['assigned_staff_id' => 4]);
@@ -243,7 +242,7 @@ class StatusNotificationTest extends TestCase
         $this->assertEquals([], $this->notifiedOf(self::ASSIGNED));
     }
 
-    #[Test]
+    /** @test */
     public function every_status_has_a_label_defined_in_the_locale(): void
     {
         // Guards the one status whose locale key does not match its constant:

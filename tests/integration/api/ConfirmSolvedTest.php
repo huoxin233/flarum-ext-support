@@ -10,13 +10,12 @@
 namespace LinkRobins\Support\Tests\integration\api;
 
 use Carbon\Carbon;
-use Flarum\Locale\TranslatorInterface;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
 use Flarum\User\User;
 use LinkRobins\Support\Notification\TicketStatusChangedBlueprint;
 use LinkRobins\Support\SupportTicket;
-use PHPUnit\Framework\Attributes\Test;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * "Did this solve your problem?": the owner of a resolved ticket may close
@@ -82,7 +81,7 @@ class ConfirmSolvedTest extends TestCase
         return $this->database()->table('linkrobins_support_tickets')->where('id', $ticket)->first();
     }
 
-    #[Test]
+    /** @test */
     public function the_owner_can_close_a_resolved_ticket_and_history_credits_them(): void
     {
         $this->assertEquals(200, $this->patch(2, 1, ['status' => 'closed']));
@@ -93,7 +92,7 @@ class ConfirmSolvedTest extends TestCase
         $this->assertEquals('resolved', $event->from_status);
     }
 
-    #[Test]
+    /** @test */
     public function the_owner_cannot_close_a_ticket_that_is_not_resolved(): void
     {
         $this->patch(2, 2, ['status' => 'closed']);
@@ -101,7 +100,7 @@ class ConfirmSolvedTest extends TestCase
         $this->assertEquals('in_progress', $this->row(2)->status);
     }
 
-    #[Test]
+    /** @test */
     public function appeals_stay_staff_only(): void
     {
         $this->patch(2, 3, ['status' => 'closed']);
@@ -109,7 +108,7 @@ class ConfirmSolvedTest extends TestCase
         $this->assertEquals('resolved', $this->row(3)->status);
     }
 
-    #[Test]
+    /** @test */
     public function confirming_cannot_be_used_to_change_anything_else(): void
     {
         $this->patch(2, 1, ['status' => 'closed', 'subject' => 'Hijacked', 'priority' => 'urgent']);
@@ -120,7 +119,7 @@ class ConfirmSolvedTest extends TestCase
         $this->assertEquals('normal', $row->priority);
     }
 
-    #[Test]
+    /** @test */
     public function the_api_tells_only_the_owner_of_a_resolved_ticket_they_can_confirm(): void
     {
         $as = fn (int $actor, int $ticket) => json_decode((string) $this->send(
@@ -133,7 +132,7 @@ class ConfirmSolvedTest extends TestCase
         $this->assertFalse($as(3, 1));
     }
 
-    #[Test]
+    /** @test */
     public function the_status_email_is_worded_for_its_reader(): void
     {
         $this->app();

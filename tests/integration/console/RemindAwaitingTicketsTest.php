@@ -12,7 +12,6 @@ namespace LinkRobins\Support\Tests\integration\console;
 use Carbon\Carbon;
 use Flarum\Testing\integration\ConsoleTestCase;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
-use PHPUnit\Framework\Attributes\Test;
 
 /**
  * One reminder per wait, to the owner, only once the ticket has been quiet
@@ -61,7 +60,7 @@ class RemindAwaitingTicketsTest extends ConsoleTestCase
             ->pluck('subject_id')->map(fn ($id) => (int) $id)->sort()->values()->all();
     }
 
-    #[Test]
+    /** @test */
     public function it_reminds_the_owner_of_tickets_quiet_for_the_whole_window(): void
     {
         $this->runCommand(['command' => 'lr-support:remind-awaiting']);
@@ -70,7 +69,7 @@ class RemindAwaitingTicketsTest extends ConsoleTestCase
         $this->assertNotNull($this->database()->table('linkrobins_support_tickets')->where('id', 1)->value('reminded_at'));
     }
 
-    #[Test]
+    /** @test */
     public function it_reminds_only_once_per_wait(): void
     {
         $this->runCommand(['command' => 'lr-support:remind-awaiting']);
@@ -80,7 +79,7 @@ class RemindAwaitingTicketsTest extends ConsoleTestCase
         $this->assertEquals([], $this->remindedTickets());
     }
 
-    #[Test]
+    /** @test */
     public function the_reminder_does_not_write_ticket_history(): void
     {
         $this->runCommand(['command' => 'lr-support:remind-awaiting']);
@@ -88,7 +87,7 @@ class RemindAwaitingTicketsTest extends ConsoleTestCase
         $this->assertEquals(0, $this->database()->table('linkrobins_support_events')->count());
     }
 
-    #[Test]
+    /** @test */
     public function zero_days_turns_it_off(): void
     {
         $this->setting('linkrobins-support.awaiting_reminder_days', '0');

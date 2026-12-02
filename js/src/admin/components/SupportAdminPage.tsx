@@ -2,10 +2,7 @@ import app from 'flarum/admin/app';
 import ExtensionPage from 'flarum/admin/components/ExtensionPage';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import Button from 'flarum/common/components/Button';
-import Icon from 'flarum/common/components/Icon';
-import Form from 'flarum/common/components/Form';
-import FormSectionGroup from 'flarum/admin/components/FormSectionGroup';
-import FormSection from 'flarum/admin/components/FormSection';
+import icon from 'flarum/common/helpers/icon';
 import extractText from 'flarum/common/utils/extractText';
 import CategoryEditorModal from './CategoryEditorModal';
 import SavedReplyEditorModal from './SavedReplyEditorModal';
@@ -98,25 +95,25 @@ export default class SupportAdminPage extends ExtensionPage {
       });
   }
 
-  // Render the page using Flarum's standard ExtensionPage scaffolding: a
-  // FormSectionGroup of stacked, labelled FormSections -- the same layout the
-  // core Tags extension admin page uses.
   content() {
+    const sections = [
+      { labelKey: 'linkrobins-support.admin.categories.heading', body: this._renderCategoriesSection() },
+      { labelKey: 'linkrobins-support.admin.saved_replies.heading', body: this._renderSavedRepliesSection() },
+      { labelKey: 'linkrobins-support.admin.navigation.heading', body: this._renderNavigationSection() },
+      { labelKey: 'linkrobins-support.admin.auto_close.heading', body: this._renderAutoCloseSection() },
+      { labelKey: 'linkrobins-support.admin.rate_limits.heading', body: this._renderSettingsSection() },
+      { labelKey: 'linkrobins-support.admin.appeal_bans.heading_alt', body: this._renderAppealBansSection() },
+    ];
+
     return (
       <div className="ExtensionPage-settings LinkRobinsSupportAdmin">
         <div className="container">
-          <FormSectionGroup>
-            <FormSection label={app.translator.trans('linkrobins-support.admin.categories.heading')}>{this._renderCategoriesSection()}</FormSection>
-            <FormSection label={app.translator.trans('linkrobins-support.admin.saved_replies.heading')}>
-              {this._renderSavedRepliesSection()}
-            </FormSection>
-            <FormSection label={app.translator.trans('linkrobins-support.admin.navigation.heading')}>{this._renderNavigationSection()}</FormSection>
-            <FormSection label={app.translator.trans('linkrobins-support.admin.auto_close.heading')}>{this._renderAutoCloseSection()}</FormSection>
-            <FormSection label={app.translator.trans('linkrobins-support.admin.rate_limits.heading')}>{this._renderSettingsSection()}</FormSection>
-            <FormSection label={app.translator.trans('linkrobins-support.admin.appeal_bans.heading_alt')}>
-              {this._renderAppealBansSection()}
-            </FormSection>
-          </FormSectionGroup>
+          {sections.map((section) => (
+            <section className="LinkRobinsSupportAdmin-section" key={section.labelKey}>
+              <h3 className="LinkRobinsSupportAdmin-sectionTitle">{app.translator.trans(section.labelKey)}</h3>
+              {section.body}
+            </section>
+          ))}
         </div>
       </div>
     );
@@ -146,7 +143,7 @@ export default class SupportAdminPage extends ExtensionPage {
               {this.categories.map((c: any) => (
                 <tr key={'cat-' + c.id()}>
                   <td>
-                    {c.icon() ? <Icon name={c.icon()} style={c.color() ? { color: c.color() } : undefined} /> : null} <strong>{c.name()}</strong>
+                    {c.icon() ? icon(c.icon(), { style: c.color() ? { color: c.color() } : undefined }) : null} <strong>{c.name()}</strong>
                   </td>
                   <td>{this._typeLabel(c)}</td>
                   <td>{this._assigneeLabel(c)}</td>
@@ -261,7 +258,7 @@ export default class SupportAdminPage extends ExtensionPage {
     ];
 
     return (
-      <Form>
+      <div className="Form">
         <p className="helpText">{app.translator.trans('linkrobins-support.admin.navigation.intro')}</p>
         {settings.map((s) =>
           this.buildSettingComponent({
@@ -273,7 +270,7 @@ export default class SupportAdminPage extends ExtensionPage {
           })
         )}
         <div className="Form-group Form-controls">{this.submitButton()}</div>
-      </Form>
+      </div>
     );
   }
 
@@ -317,7 +314,7 @@ export default class SupportAdminPage extends ExtensionPage {
     ];
 
     return (
-      <Form>
+      <div className="Form">
         <p className="helpText">{app.translator.trans('linkrobins-support.admin.rate_limits.intro')}</p>
         {fields.map((f) => (
           <div className="Form-group" key={f.key}>
@@ -336,14 +333,14 @@ export default class SupportAdminPage extends ExtensionPage {
           </div>
         ))}
         <div className="Form-group Form-controls">{this.submitButton()}</div>
-      </Form>
+      </div>
     );
   }
 
   _renderAutoCloseSection() {
     const key = 'linkrobins-support.auto_close_resolved_days';
     return (
-      <Form>
+      <div className="Form">
         <p className="helpText">{app.translator.trans('linkrobins-support.admin.auto_close.intro')}</p>
         <div className="Form-group">
           <label>{app.translator.trans('linkrobins-support.admin.auto_close.days')}</label>
@@ -372,7 +369,7 @@ export default class SupportAdminPage extends ExtensionPage {
           <div className="helpText">{app.translator.trans('linkrobins-support.admin.auto_close.reminder_days_help')}</div>
         </div>
         <div className="Form-group Form-controls">{this.submitButton()}</div>
-      </Form>
+      </div>
     );
   }
 

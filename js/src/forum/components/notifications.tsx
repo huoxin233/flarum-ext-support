@@ -2,8 +2,6 @@ import app from 'flarum/forum/app';
 import Notification from 'flarum/forum/components/Notification';
 import { override } from 'flarum/common/extend';
 import NotificationList from 'flarum/forum/components/NotificationList';
-import HeaderListGroup from 'flarum/forum/components/HeaderListGroup';
-import NotificationType from 'flarum/forum/components/NotificationType';
 import Discussion from 'flarum/common/models/Discussion';
 import Link from 'flarum/common/components/Link';
 import listItems from 'flarum/common/helpers/listItems';
@@ -14,6 +12,7 @@ const SUPPORT_NOTIFICATION_TYPES = [
   'linkrobinsSupportNewTicket',
   'linkrobinsSupportTicketStatusChanged',
   'linkrobinsSupportTicketAssigned',
+  'linkrobinsSupportAwaitingReminder',
 ];
 
 /** Status labels live in one place; the locale calls awaiting_user "awaiting_response". */
@@ -59,7 +58,12 @@ function ticketExcerpt(notification: any): string {
  */
 export function installSupportNotificationGrouping() {
   override(NotificationList.prototype, 'content', function (this: any, _orig: any, state: any) {
-    if (state.isLoading() || !state.hasItems()) return null;
+    if (state.isLoading()) {
+      return _orig(state);
+    }
+    if (!state.hasItems()) {
+      return _orig(state);
+    }
 
     return state.getPages().map((page: any) => {
       const groups: any[] = [];
@@ -72,7 +76,6 @@ export function installSupportNotificationGrouping() {
         const contentType = notification.contentType && notification.contentType();
         const isSupport = SUPPORT_NOTIFICATION_TYPES.indexOf(contentType) !== -1;
 
-        // Mirror core's discussion resolution for non-support notifications.
         let discussion = null;
         if (!isSupport) {
           if (subject instanceof Discussion) discussion = subject;
@@ -87,27 +90,28 @@ export function installSupportNotificationGrouping() {
       });
 
       return groups.map((group) => {
-        let label;
+        let header;
         if (group.support) {
-          label = app.translator.trans('linkrobins-support.forum.nav');
+          header = <div className="NotificationGroup-header">{app.translator.trans('linkrobins-support.forum.nav')}</div>;
         } else if (group.discussion) {
           const badges = group.discussion.badges().toArray();
-          label = (
-            <Link href={app.route.discussion(group.discussion)}>
-              {badges && badges.length ? <ul className="HeaderListGroup-badges badges">{listItems(badges)}</ul> : null}
+          header = (
+            <Link className="NotificationGroup-header" href={app.route.discussion(group.discussion)}>
+              {badges && !!badges.length && <ul className="NotificationGroup-badges badges">{listItems(badges)}</ul>}
               <span>{group.discussion.title()}</span>
             </Link>
           );
         } else {
-          label = app.forum.attribute('title');
+          header = <div className="NotificationGroup-header">{app.forum.attribute('title')}</div>;
         }
 
         return (
-          <HeaderListGroup label={label}>
-            {group.notifications.map((notification: any) => (
-              <NotificationType notification={notification} />
-            ))}
-          </HeaderListGroup>
+          <div className="NotificationGroup">
+            {header}
+            <ul className="NotificationGroup-content">
+              {group.notifications.map((notification: any) => this.notificationItem(notification)).filter(Boolean)}
+            </ul>
+          </div>
         );
       });
     });

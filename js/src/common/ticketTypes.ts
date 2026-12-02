@@ -1,3 +1,4 @@
+import app from 'flarum/common/app';
 import ItemList from 'flarum/common/utils/ItemList';
 import extractText from 'flarum/common/utils/extractText';
 

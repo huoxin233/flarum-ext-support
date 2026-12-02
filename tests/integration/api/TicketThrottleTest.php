@@ -20,7 +20,6 @@ use LinkRobins\Support\RateLimiter as SupportRateLimiter;
 use LinkRobins\Support\SupportCategory;
 use LinkRobins\Support\SupportTicket;
 use LinkRobins\Support\Throttler\TicketCreationThrottler;
-use PHPUnit\Framework\Attributes\Test;
 
 class TicketThrottleTest extends TestCase
 {
@@ -116,7 +115,7 @@ class TicketThrottleTest extends TestCase
         ];
     }
 
-    #[Test]
+    /** @test */
     public function normal_user_rapid_ticket_creation_is_throttled(): void
     {
         $response1 = $this->send(
@@ -144,7 +143,7 @@ class TicketThrottleTest extends TestCase
         $this->assertEquals(2, $this->database()->table('linkrobins_support_tickets')->count());
     }
 
-    #[Test]
+    /** @test */
     public function throttle_cooldown_expires_after_timeout(): void
     {
         $originalTimeout = TicketCreationThrottler::$timeout;
@@ -181,7 +180,7 @@ class TicketThrottleTest extends TestCase
         }
     }
 
-    #[Test]
+    /** @test */
     public function one_users_cooldown_does_not_affect_another_user(): void
     {
         $user2First = $this->send(
@@ -209,7 +208,7 @@ class TicketThrottleTest extends TestCase
         $this->assertEquals(201, $user5Allowed->getStatusCode());
     }
 
-    #[Test]
+    /** @test */
     public function normal_user_rapid_replies_are_not_throttled(): void
     {
         $response1 = $this->send(
@@ -232,7 +231,7 @@ class TicketThrottleTest extends TestCase
         $this->assertEquals(3, $this->database()->table('linkrobins_support_replies')->count());
     }
 
-    #[Test]
+    /** @test */
     public function failed_validation_does_not_burn_throttle_cooldown(): void
     {
         $invalidResponse = $this->send(
@@ -253,7 +252,7 @@ class TicketThrottleTest extends TestCase
         $this->assertEquals(201, $validResponse->getStatusCode());
     }
 
-    #[Test]
+    /** @test */
     public function quota_refusal_does_not_burn_throttle_cooldown(): void
     {
         $this->setting('linkrobins-support.general_limit_per_window', '1');
@@ -281,7 +280,7 @@ class TicketThrottleTest extends TestCase
         $this->assertEquals(201, $allowed->getStatusCode());
     }
 
-    #[Test]
+    /** @test */
     public function staff_with_handle_tickets_permission_is_exempt_from_throttle(): void
     {
         $response1 = $this->send(
@@ -301,7 +300,7 @@ class TicketThrottleTest extends TestCase
         $this->assertEquals(201, $response2->getStatusCode());
     }
 
-    #[Test]
+    /** @test */
     public function user_with_post_without_throttle_permission_is_exempt(): void
     {
         $response1 = $this->send(
@@ -321,7 +320,7 @@ class TicketThrottleTest extends TestCase
         $this->assertEquals(201, $response2->getStatusCode());
     }
 
-    #[Test]
+    /** @test */
     public function general_quota_exceeded_returns_403_forbidden(): void
     {
         // Set general ticket limit to 1 per 24 hours.
@@ -344,7 +343,7 @@ class TicketThrottleTest extends TestCase
         $this->assertNotEmpty($body['errors']);
     }
 
-    #[Test]
+    /** @test */
     public function guests_are_rejected_without_triggering_throttle(): void
     {
         $response1 = $this->send(
@@ -362,7 +361,7 @@ class TicketThrottleTest extends TestCase
         $this->assertContains($response2->getStatusCode(), [401, 403]);
     }
 
-    #[Test]
+    /** @test */
     public function quota_cache_is_cleared_on_delete_restore_category_and_type_changes(): void
     {
         $container = $this->app()->getContainer();
@@ -454,7 +453,7 @@ class TicketThrottleTest extends TestCase
         $this->assertFalse($cache->has($cacheKey));
     }
 
-    #[Test]
+    /** @test */
     public function quota_cache_is_cleared_after_successful_ticket_create(): void
     {
         $this->setting('linkrobins-support.general_limit_per_window', '2');
@@ -515,7 +514,7 @@ class TicketThrottleTest extends TestCase
         $this->assertEquals(SupportRateLimiter::REASON_APPEAL_HAS_OPEN, $afterAppeal['reason']);
     }
 
-    #[Test]
+    /** @test */
     public function locked_transaction_recheck_ignores_stale_cached_quota(): void
     {
         $this->setting('linkrobins-support.general_limit_per_window', '1');
@@ -540,7 +539,7 @@ class TicketThrottleTest extends TestCase
         $this->assertEquals(1, $this->database()->table('linkrobins_support_tickets')->where('user_id', 2)->count());
     }
 
-    #[Test]
+    /** @test */
     public function quota_cache_stays_accurate_against_real_database_counts(): void
     {
         $this->setting('linkrobins-support.appeal_max_concurrent_open', '2');
@@ -579,7 +578,7 @@ class TicketThrottleTest extends TestCase
         $this->assertEquals(1, $generalCheck['meta']['count']);
     }
 
-    #[Test]
+    /** @test */
     public function unrelated_routes_are_not_throttled(): void
     {
         // User creates a ticket, consuming their rate limit for ticket creation.

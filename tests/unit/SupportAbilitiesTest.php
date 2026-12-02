@@ -13,7 +13,6 @@ use Flarum\User\User;
 use LinkRobins\Support\Access\SupportAbilities;
 use Mockery as m;
 use Mockery\Adapter\Phpunit\MockeryTestCase;
-use PHPUnit\Framework\Attributes\Test;
 
 class SupportAbilitiesTest extends MockeryTestCase
 {
@@ -36,19 +35,19 @@ class SupportAbilitiesTest extends MockeryTestCase
         return $user;
     }
 
-    #[Test]
+    /** @test */
     public function guests_are_never_staff(): void
     {
         $this->assertFalse(SupportAbilities::isStaff($this->user(guest: true)));
     }
 
-    #[Test]
+    /** @test */
     public function admins_are_staff(): void
     {
         $this->assertTrue(SupportAbilities::isStaff($this->user(guest: false, admin: true)));
     }
 
-    #[Test]
+    /** @test */
     public function users_holding_handle_tickets_are_staff(): void
     {
         $user = $this->user(guest: false, permissions: [SupportAbilities::HANDLE_TICKETS]);
@@ -56,13 +55,13 @@ class SupportAbilitiesTest extends MockeryTestCase
         $this->assertTrue(SupportAbilities::isStaff($user));
     }
 
-    #[Test]
+    /** @test */
     public function plain_users_are_not_staff(): void
     {
         $this->assertFalse(SupportAbilities::isStaff($this->user(guest: false)));
     }
 
-    #[Test]
+    /** @test */
     public function force_delete_needs_admin_or_the_force_delete_permission(): void
     {
         $this->assertTrue(SupportAbilities::canForceDelete($this->user(guest: false, admin: true)));

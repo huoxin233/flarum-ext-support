@@ -3,12 +3,12 @@
 namespace LinkRobins\Support;
 
 use Carbon\Carbon;
-use Flarum\Locale\TranslatorInterface;
 use Flarum\Settings\SettingsRepositoryInterface;
 use Flarum\User\User;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use LinkRobins\Support\TicketType\AppealTicketType;
 use LinkRobins\Support\TicketType\TicketTypeManager;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Centralizes ticket-creation rate limits so the rules live in one place
@@ -50,6 +50,8 @@ class RateLimiter
      *
      * Pass $fresh = true inside row-locked transactions to bypass the quota cache
      * and read the current committed count directly from the database.
+     *
+     * @return array<string, mixed>
      */
     public function check(User $actor, SupportCategory $category, bool $fresh = false): array
     {
@@ -64,6 +66,9 @@ class RateLimiter
         return $this->checkGeneral($actor, $category, $fresh);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function checkAppeal(User $actor, SupportCategory $category, bool $fresh = false): array
     {
         // Permanent appeal-ban: hard stop, no window.
@@ -104,6 +109,9 @@ class RateLimiter
         return $this->ok();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function checkGeneral(User $actor, SupportCategory $category, bool $fresh = false): array
     {
         $limit = (int) $this->settings->get('linkrobins-support.general_limit_per_window', 10);
@@ -126,11 +134,18 @@ class RateLimiter
         return $this->ok();
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public function ok(): array
     {
         return ['ok' => true, 'reason' => self::REASON_OK, 'meta' => []];
     }
 
+    /**
+     * @param array<string, mixed> $meta
+     * @return array<string, mixed>
+     */
     public function fail(string $reason, array $meta = [], ?string $message = null): array
     {
         $payload = ['ok' => false, 'reason' => $reason, 'meta' => $meta];
@@ -144,6 +159,8 @@ class RateLimiter
      * Human-readable explanation matching a check() result. Keeps the
      * error-string concerns in one place so controllers don't duplicate
      * the wording.
+     *
+     * @param array<string, mixed> $result
      */
     public function describe(array $result): string
     {

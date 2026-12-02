@@ -3,13 +3,12 @@
 namespace LinkRobins\Support\Notification;
 
 use Flarum\Database\AbstractModel;
-use Flarum\Locale\TranslatorInterface;
-use Flarum\Notification\AlertableInterface;
 use Flarum\Notification\Blueprint\BlueprintInterface;
 use Flarum\Notification\MailableInterface;
 use Flarum\User\User;
 use LinkRobins\Support\SupportReply;
 use LinkRobins\Support\SupportTicket;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Notification fired when a reply is posted on a ticket. The
@@ -27,7 +26,7 @@ use LinkRobins\Support\SupportTicket;
  * the staff list. The dispatcher filters internal notes out before
  * constructing this blueprint.
  */
-class NewSupportReplyBlueprint implements BlueprintInterface, AlertableInterface, MailableInterface
+class NewSupportReplyBlueprint implements BlueprintInterface, MailableInterface
 {
     public function __construct(
         public SupportReply $reply
@@ -44,6 +43,7 @@ class NewSupportReplyBlueprint implements BlueprintInterface, AlertableInterface
         return $this->reply->ticket;
     }
 
+    /** @return array<string, mixed> */
     public function getData(): array
     {
         return [
@@ -51,7 +51,8 @@ class NewSupportReplyBlueprint implements BlueprintInterface, AlertableInterface
         ];
     }
 
-    public function getEmailViews(): array
+    /** @return array<string, string> */
+    public function getEmailView(): array
     {
         return [
             'text' => 'linkrobins-support::emails.plain.new_reply',

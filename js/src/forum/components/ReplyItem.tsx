@@ -2,7 +2,7 @@ import app from 'flarum/forum/app';
 import Component from 'flarum/common/Component';
 import Button from 'flarum/common/components/Button';
 import Dropdown from 'flarum/common/components/Dropdown';
-import Icon from 'flarum/common/components/Icon';
+import icon from 'flarum/common/helpers/icon';
 import ItemList from 'flarum/common/utils/ItemList';
 import extractText from 'flarum/common/utils/extractText';
 import { formatDate, userLink } from '../utils/helpers';
@@ -54,7 +54,7 @@ export default class ReplyItem extends Component {
           )}
           {isDeleted && (
             <span className="LinkRobinsSupport-reply-deletedBadge">
-              <Icon name="fas fa-trash" /> {app.translator.trans('linkrobins-support.forum.show.deleted_badge')}
+              {icon('fas fa-trash')} {app.translator.trans('linkrobins-support.forum.show.deleted_badge')}
             </span>
           )}
           {(canEdit || canDelete) && this.actions(reply, isDeleted, editing, busy)}

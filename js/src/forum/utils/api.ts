@@ -37,7 +37,7 @@ export function loadReplies(ticketId: string | number, offset = 0, limit = 50): 
   // The endpoint enforces paginate(50, 200), so limit is capped server-side.
   return app.store.find('linkrobins-support-replies', {
     sort: 'createdAt',
-    filter: { ticketId },
+    filter: { ticketId: String(ticketId) },
     page: { offset, limit },
     include: 'user,editedBy',
   });
@@ -49,7 +49,7 @@ export function loadEvents(ticketId: string | number): Promise<any> {
   // shows its first 200, which is far past what anyone scrolls through.
   return app.store.find('linkrobins-support-events', {
     sort: 'createdAt',
-    filter: { ticketId },
+    filter: { ticketId: String(ticketId) },
     page: { limit: 200 },
     include: 'user,fromUser,toUser',
   });

@@ -3,11 +3,10 @@ import Page from 'flarum/common/components/Page';
 import ItemList from 'flarum/common/utils/ItemList';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import Button from 'flarum/common/components/Button';
-import Icon from 'flarum/common/components/Icon';
+import icon from 'flarum/common/helpers/icon';
 import Link from 'flarum/common/components/Link';
-import PageStructure from 'flarum/forum/components/PageStructure';
 import extractText from 'flarum/common/utils/extractText';
-import SupportIndexSidebar from './SupportIndexSidebar';
+import SupportPageFrame from './SupportPageFrame';
 import TicketHeader from './TicketHeader';
 import ReplyItem from './ReplyItem';
 import TicketEventItem from './TicketEventItem';
@@ -17,7 +16,6 @@ import SupportGuestPrompt from './SupportGuestPrompt';
 import { showError, pushSupportHistory, isGuest } from '../utils/helpers';
 import { canHandleSupportTickets } from '../utils/permissions';
 import { loadTicket, loadReplies, loadEvents, markTicketRead, postReply, uploadFilesToBody } from '../utils/api';
-import { onLive } from '../utils/live';
 import { refreshCounts } from '../utils/counts';
 import { openSupportComposer, supportComposerSupported } from '../utils/composer';
 import { ticketTypes } from '../../common/ticketTypes';
@@ -34,10 +32,6 @@ export default class SupportShowPage extends Page<any> {
   replies: any[] = [];
   // Status and assignment changes, shown between the replies by time.
   events: any[] = [];
-  _stopLive: (() => void) | null = null;
-  // Whether every reply up to now is on screen. Kept as its own flag rather
-  // than derived from the ticket's reply count, because a live push can raise
-  // that count before the new reply itself has been fetched.
   _allLoaded = false;
   _catchingUp = false;
   _catchUpAgain = false;
@@ -75,17 +69,6 @@ export default class SupportShowPage extends Page<any> {
     pushSupportHistory('linkrobins-support.show', extractText(app.translator.trans('linkrobins-support.forum.show.title')));
     this._ticketId = (this.attrs && this.attrs.id) || null;
     if (this._ticketId) this._load();
-  }
-
-  oncreate(vnode: any) {
-    super.oncreate(vnode);
-    this._stopLive = onLive((kind, id) => this._onLive(kind, id));
-  }
-
-  onremove(vnode: any) {
-    if (this._stopLive) this._stopLive();
-    this._stopLive = null;
-    super.onremove(vnode);
   }
 
   onupdate(vnode: any) {
@@ -162,20 +145,12 @@ export default class SupportShowPage extends Page<any> {
 
   _wrap(inner: any) {
     return (
-      <PageStructure
+      <SupportPageFrame
         className="IndexPage LinkRobinsSupport-page"
-        // Highlight the sidebar item this ticket belongs to: its status for
-        // staff (who see the status views), or "My tickets" for the owner.
-        // Null while the ticket is still loading.
-        sidebar={() => (
-          <SupportIndexSidebar
-            className="LinkRobinsSupport-sidebar"
-            activeFilter={this.ticket ? (canHandleSupportTickets() ? this.ticket.status() : 'mine') : null}
-          />
-        )}
+        activeFilter={this.ticket ? (canHandleSupportTickets() ? this.ticket.status() : 'mine') : null}
       >
         {inner}
-      </PageStructure>
+      </SupportPageFrame>
     );
   }
 
@@ -204,7 +179,7 @@ export default class SupportShowPage extends Page<any> {
             {/* Back link first: the header is a column, so this reads as a
                 breadcrumb above the title instead of a second column beside it. */}
             <Link href={app.route('linkrobins-support.index')} className="Button Button--text LinkRobinsSupport-backBtn">
-              <Icon name="fas fa-arrow-left" /> {app.translator.trans('linkrobins-support.forum.action.back')}
+              {icon('fas fa-arrow-left')} {app.translator.trans('linkrobins-support.forum.action.back')}
             </Link>
             <h1 className="LinkRobinsSupport-title">{app.translator.trans('linkrobins-support.forum.show.title')}</h1>
           </header>
@@ -324,7 +299,7 @@ export default class SupportShowPage extends Page<any> {
     return (
       <div className="LinkRobinsSupport-confirmSolved">
         <div className="LinkRobinsSupport-confirmSolved-text">
-          <Icon name="fas fa-check-circle" aria-hidden="true" /> {app.translator.trans('linkrobins-support.forum.show.confirm_solved_prompt')}
+          {icon('fas fa-check-circle', { 'aria-hidden': 'true' })} {app.translator.trans('linkrobins-support.forum.show.confirm_solved_prompt')}
         </div>
         <div className="LinkRobinsSupport-confirmSolved-actions">
           <Button className="Button Button--primary" disabled={this.updating} onclick={() => this._confirmSolved()}>
@@ -408,18 +383,6 @@ export default class SupportShowPage extends Page<any> {
   _countsAllLoaded(): boolean {
     const total = this.ticket && typeof this.ticket.replyCount === 'function' ? this.ticket.replyCount() : null;
     return total == null || (this.replies || []).length >= total;
-  }
-
-  /**
-   * A live update arrived for this ticket (a ticket push carries its id; a
-   * reply push cannot say which ticket it belongs to, so it is treated as
-   * possibly ours). A ticket push has already been merged into the store, so
-   * the header and status bar redraw on their own.
-   */
-  _onLive(kind: string, id: string | null) {
-    if (!this.ticket || this.loading) return;
-    if (kind === 'ticket' && id !== String(this.ticket.id())) return;
-    this._catchUp();
   }
 
   /**
@@ -624,7 +587,7 @@ export default class SupportShowPage extends Page<any> {
             name: 'title',
             content: (
               <h3 className="LinkRobinsSupport-composerTitle">
-                <Icon name="fas fa-pencil-alt" />
+                {icon('fas fa-pencil-alt')}
                 {app.translator.trans('linkrobins-support.forum.action.edit_reply')}
               </h3>
             ),
@@ -842,7 +805,7 @@ export default class SupportShowPage extends Page<any> {
             priority: 10,
             content: (
               <h3 className="LinkRobinsSupport-composerTitle">
-                <Icon name="fas fa-reply" />
+                {icon('fas fa-reply')}
                 {subject}
               </h3>
             ),
