@@ -197,98 +197,96 @@ export default class SupportComposePage extends Page {
         </div>,
         50
       );
+    } else {
+      const canSaveFallback = !this.saving && this.subject.trim() !== '' && this.body.trim() !== '' && this.categoryId !== '';
 
-      return items;
-    }
+      items.add(
+        'message',
+        <div className="Form-group">
+          <label>{app.translator.trans('linkrobins-support.forum.compose.message_label')}</label>
+          <textarea
+            className="FormControl LinkRobinsSupport-body"
+            rows={10}
+            value={this.body}
+            disabled={this.saving}
+            placeholder={extractText(app.translator.trans('linkrobins-support.forum.compose.body_placeholder'))}
+            oninput={(e: any) => {
+              this.body = e.target.value;
+            }}
+            onkeydown={(e: any) => {
+              const isSubmit = (e.key === 'Enter' || e.keyCode === 13) && (e.ctrlKey || e.metaKey);
+              if (isSubmit && canSaveFallback) {
+                e.preventDefault();
+                this._submit();
+              }
+            }}
+          />
+          {this.uploadError && <div className="Alert Alert--danger LinkRobinsSupport-uploadAlert">{this.uploadError}</div>}
+          {this.uploadingCount > 0 && (
+            <div className="LinkRobinsSupport-uploadStatus">
+              {this.uploadingCount === 1
+                ? app.translator.trans('linkrobins-support.forum.common.uploading_one')
+                : app.translator.trans('linkrobins-support.forum.common.uploading_many', { count: this.uploadingCount })}
+            </div>
+          )}
+        </div>,
+        50
+      );
 
-    const canSaveFallback = !this.saving && this.subject.trim() !== '' && this.body.trim() !== '' && this.categoryId !== '';
-
-    items.add(
-      'message',
-      <div className="Form-group">
-        <label>{app.translator.trans('linkrobins-support.forum.compose.message_label')}</label>
-        <textarea
-          className="FormControl LinkRobinsSupport-body"
-          rows={10}
-          value={this.body}
-          disabled={this.saving}
-          placeholder={extractText(app.translator.trans('linkrobins-support.forum.compose.body_placeholder'))}
-          oninput={(e: any) => {
-            this.body = e.target.value;
-          }}
-          onkeydown={(e: any) => {
-            const isSubmit = (e.key === 'Enter' || e.keyCode === 13) && (e.ctrlKey || e.metaKey);
-            if (isSubmit && canSaveFallback) {
-              e.preventDefault();
+      items.add(
+        'actions',
+        <div className="LinkRobinsSupport-form-actions">
+          {app.forum && app.forum.attribute('fof-upload.canUpload') && (
+            <span className="LinkRobinsSupport-attachBtnWrap">
+              <Button
+                className="Button Button--default LinkRobinsSupport-attachBtn"
+                disabled={this.saving || this.uploadingCount > 0}
+                onclick={() => {
+                  if (this._composeFileInput) this._composeFileInput.click();
+                }}
+                icon="fas fa-paperclip"
+              >
+                {app.translator.trans('linkrobins-support.forum.action.attach_files')}
+              </Button>
+              <input
+                type="file"
+                multiple
+                style={{ display: 'none' }}
+                disabled={this.saving || this.uploadingCount > 0}
+                oncreate={(vnode: any) => {
+                  this._composeFileInput = vnode.dom;
+                }}
+                onremove={() => {
+                  this._composeFileInput = null;
+                }}
+                onchange={(e: any) => {
+                  const files = e.target.files;
+                  if (files && files.length) {
+                    this._uploadFiles(files);
+                  }
+                  try {
+                    e.target.value = '';
+                  } catch (err) {}
+                }}
+              />
+            </span>
+          )}
+          <Button
+            className="Button Button--primary"
+            disabled={!canSaveFallback}
+            loading={this.saving}
+            onclick={() => {
               this._submit();
-            }
-          }}
-        />
-        {this.uploadError && <div className="Alert Alert--danger LinkRobinsSupport-uploadAlert">{this.uploadError}</div>}
-        {this.uploadingCount > 0 && (
-          <div className="LinkRobinsSupport-uploadStatus">
-            {this.uploadingCount === 1
-              ? app.translator.trans('linkrobins-support.forum.common.uploading_one')
-              : app.translator.trans('linkrobins-support.forum.common.uploading_many', { count: this.uploadingCount })}
-          </div>
-        )}
-      </div>,
-      50
-    );
-
-    items.add(
-      'actions',
-      <div className="LinkRobinsSupport-form-actions">
-        {app.forum && app.forum.attribute('fof-upload.canUpload') && (
-          <span className="LinkRobinsSupport-attachBtnWrap">
-            <Button
-              className="Button Button--default LinkRobinsSupport-attachBtn"
-              disabled={this.saving || this.uploadingCount > 0}
-              onclick={() => {
-                if (this._composeFileInput) this._composeFileInput.click();
-              }}
-              icon="fas fa-paperclip"
-            >
-              {app.translator.trans('linkrobins-support.forum.action.attach_files')}
-            </Button>
-            <input
-              type="file"
-              multiple
-              style={{ display: 'none' }}
-              disabled={this.saving || this.uploadingCount > 0}
-              oncreate={(vnode: any) => {
-                this._composeFileInput = vnode.dom;
-              }}
-              onremove={() => {
-                this._composeFileInput = null;
-              }}
-              onchange={(e: any) => {
-                const files = e.target.files;
-                if (files && files.length) {
-                  this._uploadFiles(files);
-                }
-                try {
-                  e.target.value = '';
-                } catch (err) {}
-              }}
-            />
-          </span>
-        )}
-        <Button
-          className="Button Button--primary"
-          disabled={!canSaveFallback}
-          loading={this.saving}
-          onclick={() => {
-            this._submit();
-          }}
-        >
-          {this.saving
-            ? app.translator.trans('linkrobins-support.forum.compose.submitting')
-            : app.translator.trans('linkrobins-support.forum.compose.submit')}
-        </Button>
-      </div>,
-      -100
-    );
+            }}
+          >
+            {this.saving
+              ? app.translator.trans('linkrobins-support.forum.compose.submitting')
+              : app.translator.trans('linkrobins-support.forum.compose.submit')}
+          </Button>
+        </div>,
+        -100
+      );
+    }
 
     const cat = this._chosenCategory();
     if (cat) {
