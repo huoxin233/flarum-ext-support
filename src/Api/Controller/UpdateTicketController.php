@@ -130,11 +130,21 @@ class UpdateTicketController extends AbstractShowController
             }
         }
 
-        if ($ticket->isDirty('decision') && $ticket->decision !== null) {
+        if ($ticket->isDirty('decision')) {
             $category = $ticket->currentCategory();
-            $allowed = $category ? $category->ticketType()->allowedDecisions() : SupportTicket::ALL_DECISIONS;
-            if (! in_array($ticket->decision, $allowed, true)) {
-                throw new SupportApiException($this->translator->trans('linkrobins-support.api.decision_not_allowed'));
+            $newDecision = $ticket->decision;
+
+            if ($newDecision !== null) {
+                $allowed = $category ? $category->ticketType()->allowedDecisions() : SupportTicket::ALL_DECISIONS;
+                if (! in_array($newDecision, $allowed, true)) {
+                    throw new SupportApiException($this->translator->trans('linkrobins-support.api.decision_not_allowed'));
+                }
+            }
+
+            if ($category) {
+                $rawOriginal = $ticket->getOriginal('decision');
+                $oldDecision = is_string($rawOriginal) ? $rawOriginal : null;
+                $category->ticketType()->onDeciding($ticket, $newDecision, $oldDecision, $actor);
             }
         }
 

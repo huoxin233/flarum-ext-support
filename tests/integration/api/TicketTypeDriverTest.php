@@ -749,6 +749,65 @@ class TicketTypeDriverTest extends TestCase
     }
 
     /** @test */
+    public function on_deciding_hook_validates_before_save_and_can_abort(): void
+    {
+        CustomTestTicketType::resetState();
+        CustomTestTicketType::$throwOnDeciding = true;
+
+        $ticketId = $this->insertTicket(3, 'pending');
+        $response = $this->patchTicket($ticketId, ['decision' => 'accepted']);
+
+        $this->assertEquals(400, $response->getStatusCode(), (string) $response->getBody());
+        $body = json_decode((string) $response->getBody(), true);
+        $this->assertSame('Simulated pre-save onDeciding rejection', $body['errors'][0]['detail'] ?? null);
+        $this->assertTrue(CustomTestTicketType::$onDecidingCalled);
+        $this->assertSame('accepted', CustomTestTicketType::$decidingTo);
+        $this->assertSame('pending', CustomTestTicketType::$decidingFrom);
+        $this->assertSame(3, CustomTestTicketType::$decidingActorId);
+        $this->assertNull(CustomTestTicketType::$decidedTo);
+        $this->assertEquals(
+            'pending',
+            $this->database()->table('linkrobins_support_tickets')->where('id', $ticketId)->value('decision')
+        );
+    }
+
+    /** @test */
+    public function on_deciding_hook_covers_clearing_to_null_moved_categories_and_ignores_unchanged_decision(): void
+    {
+        CustomTestTicketType::resetState();
+
+        // Unchanged decision should not fire onDeciding.
+        $ticketId = $this->insertTicket(3, 'pending');
+        $response = $this->patchTicket($ticketId, ['decision' => 'pending']);
+        $this->assertEquals(200, $response->getStatusCode(), (string) $response->getBody());
+        $this->assertFalse(CustomTestTicketType::$onDecidingCalled);
+
+        // Moving into custom type with an accepted decision invokes custom type's onDeciding and aborts cleanly.
+        CustomTestTicketType::resetState();
+        CustomTestTicketType::$throwOnDeciding = true;
+        $movedTicketId = $this->insertTicket(1);
+        $response = $this->patchTicket($movedTicketId, ['decision' => 'accepted'], moveToCategory: 3);
+        $this->assertEquals(400, $response->getStatusCode(), (string) $response->getBody());
+        $row = $this->database()->table('linkrobins_support_tickets')->where('id', $movedTicketId)->first();
+        $this->assertEquals(1, (int) $row->category_id);
+        $this->assertNull($row->decision);
+
+        // Clearing an existing decision back to null also invokes onDeciding.
+        CustomTestTicketType::resetState();
+        CustomTestTicketType::$throwOnDeciding = true;
+        $acceptedId = $this->insertTicket(3, 'accepted');
+        $response = $this->patchTicket($acceptedId, ['decision' => null]);
+        $this->assertEquals(400, $response->getStatusCode(), (string) $response->getBody());
+        $this->assertTrue(CustomTestTicketType::$onDecidingCalled);
+        $this->assertNull(CustomTestTicketType::$decidingTo);
+        $this->assertSame('accepted', CustomTestTicketType::$decidingFrom);
+        $this->assertEquals(
+            'accepted',
+            $this->database()->table('linkrobins_support_tickets')->where('id', $acceptedId)->value('decision')
+        );
+    }
+
+    /** @test */
     public function ticket_type_manager_lists_appeal_like_types(): void
     {
         /** @var TicketTypeManager $manager */
@@ -763,24 +822,34 @@ class CustomTestTicketType extends AbstractTicketType
     public const ID = 'custom_type';
     public static bool $onCreatingCalled = false;
     public static bool $onCreatedCalled = false;
+    public static bool $onDecidingCalled = false;
+    public static ?string $decidingFrom = null;
+    public static ?string $decidingTo = null;
+    public static ?int $decidingActorId = null;
     public static ?string $decidedTo = null;
     public static bool $allowCreate = true;
     public static bool $rateLimitExceeded = false;
     public static ?string $statusChangedTo = null;
     public static ?string $statusChangedFrom = null;
     public static bool $throwOnStatusChange = false;
+    public static bool $throwOnDeciding = false;
     public static bool $throwOnDecided = false;
 
     public static function resetState(): void
     {
         self::$onCreatingCalled = false;
         self::$onCreatedCalled = false;
+        self::$onDecidingCalled = false;
+        self::$decidingFrom = null;
+        self::$decidingTo = null;
+        self::$decidingActorId = null;
         self::$decidedTo = null;
         self::$allowCreate = true;
         self::$rateLimitExceeded = false;
         self::$statusChangedTo = null;
         self::$statusChangedFrom = null;
         self::$throwOnStatusChange = false;
+        self::$throwOnDeciding = false;
         self::$throwOnDecided = false;
     }
 
@@ -835,6 +904,18 @@ class CustomTestTicketType extends AbstractTicketType
     public function onCreated(SupportTicket $ticket, array $data, User $actor): void
     {
         self::$onCreatedCalled = true;
+    }
+
+    public function onDeciding(SupportTicket $ticket, ?string $newDecision, ?string $oldDecision, User $actor): void
+    {
+        self::$onDecidingCalled = true;
+        self::$decidingFrom = $oldDecision;
+        self::$decidingTo = $newDecision;
+        self::$decidingActorId = (int) $actor->id;
+
+        if (self::$throwOnDeciding) {
+            throw new SupportApiException('Simulated pre-save onDeciding rejection', 400);
+        }
     }
 
     public function onDecided(SupportTicket $ticket, string $newDecision, ?string $oldDecision, ?User $actor): void

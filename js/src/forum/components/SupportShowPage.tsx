@@ -13,7 +13,7 @@ import TicketEventItem from './TicketEventItem';
 import SavedRepliesMenu from './SavedRepliesMenu';
 import ReplyComposer from './ReplyComposer';
 import SupportGuestPrompt from './SupportGuestPrompt';
-import { showError, pushSupportHistory, isGuest } from '../utils/helpers';
+import { showApiError, pushSupportHistory, isGuest } from '../utils/helpers';
 import { canHandleSupportTickets } from '../utils/permissions';
 import { loadTicket, loadReplies, loadEvents, markTicketRead, postReply, uploadFilesToBody } from '../utils/api';
 import { refreshCounts } from '../utils/counts';
@@ -138,7 +138,7 @@ export default class SupportShowPage extends Page<any> {
       .catch((err: any) => {
         this.loadingMore = false;
         console.error('[linkrobins/support] load more replies failed:', err);
-        showError(app.translator.trans('linkrobins-support.forum.errors.load_more_replies'));
+        showApiError(err, app.translator.trans('linkrobins-support.forum.errors.load_more_replies'));
         m.redraw();
       });
   }
@@ -317,7 +317,7 @@ export default class SupportShowPage extends Page<any> {
     this.updating = true;
     m.redraw();
     this.ticket
-      .save({ status: 'closed' })
+      .save({ status: 'closed' }, { errorHandler: () => {} })
       .then(() => {
         this.updating = false;
         m.redraw();
@@ -326,7 +326,7 @@ export default class SupportShowPage extends Page<any> {
       .catch((err: any) => {
         this.updating = false;
         console.error('[linkrobins/support] confirm solved failed:', err);
-        showError(app.translator.trans('linkrobins-support.forum.errors.update_status'));
+        showApiError(err, app.translator.trans('linkrobins-support.forum.errors.update_status'));
         m.redraw();
       });
   }
@@ -466,12 +466,13 @@ export default class SupportShowPage extends Page<any> {
     // so unassigning that way sent an empty PATCH and nothing changed on the
     // server. Send the explicit `{ data: null }` ourselves instead.
     const saved = user
-      ? this.ticket.save({ relationships: { assignedStaff: user } })
+      ? this.ticket.save({ relationships: { assignedStaff: user } }, { errorHandler: () => {} })
       : app
           .request({
             method: 'PATCH',
             url: app.forum.attribute('apiUrl') + this.ticket.apiEndpoint(),
             body: { data: { type: 'linkrobins-support-tickets', id: this.ticket.id(), relationships: { assignedStaff: { data: null } } } },
+            errorHandler: () => {},
           })
           .then((payload: any) => app.store.pushPayload(payload));
     saved
@@ -490,7 +491,7 @@ export default class SupportShowPage extends Page<any> {
       .catch((err: any) => {
         this.updating = false;
         console.error('[linkrobins/support] assignment update failed:', err);
-        showError(app.translator.trans('linkrobins-support.forum.errors.update_assignment'));
+        showApiError(err, app.translator.trans('linkrobins-support.forum.errors.update_assignment'));
         m.redraw();
       });
   }
@@ -517,7 +518,7 @@ export default class SupportShowPage extends Page<any> {
     this.updating = true;
     m.redraw();
     this.ticket
-      .save({ status })
+      .save({ status }, { errorHandler: () => {} })
       .then(() => {
         this.updating = false;
         m.redraw();
@@ -527,7 +528,7 @@ export default class SupportShowPage extends Page<any> {
       .catch((err: any) => {
         this.updating = false;
         console.error('[linkrobins/support] status update failed:', err);
-        showError(app.translator.trans('linkrobins-support.forum.errors.update_status'));
+        showApiError(err, app.translator.trans('linkrobins-support.forum.errors.update_status'));
         m.redraw();
       });
   }
@@ -536,7 +537,7 @@ export default class SupportShowPage extends Page<any> {
     this.updating = true;
     m.redraw();
     this.ticket
-      .save({ priority })
+      .save({ priority }, { errorHandler: () => {} })
       .then(() => {
         this.updating = false;
         m.redraw();
@@ -544,7 +545,7 @@ export default class SupportShowPage extends Page<any> {
       .catch((err: any) => {
         this.updating = false;
         console.error('[linkrobins/support] priority update failed:', err);
-        showError(app.translator.trans('linkrobins-support.forum.errors.update_priority'));
+        showApiError(err, app.translator.trans('linkrobins-support.forum.errors.update_priority'));
         m.redraw();
       });
   }
@@ -553,15 +554,16 @@ export default class SupportShowPage extends Page<any> {
     this.updating = true;
     m.redraw();
     this.ticket
-      .save({ decision })
+      .save({ decision }, { errorHandler: () => {} })
       .then(() => {
         this.updating = false;
         m.redraw();
+        this._refreshTicket();
       })
       .catch((err: any) => {
         this.updating = false;
         console.error('[linkrobins/support] decision update failed:', err);
-        showError(app.translator.trans('linkrobins-support.forum.errors.update_decision'));
+        showApiError(err, app.translator.trans('linkrobins-support.forum.errors.update_decision'));
         m.redraw();
       });
   }
@@ -630,6 +632,7 @@ export default class SupportShowPage extends Page<any> {
         { content: text },
         {
           url: app.forum.attribute('apiUrl') + '/linkrobins-support-replies/' + reply.id() + '?include=user,editedBy',
+          errorHandler: () => {},
         }
       )
       .then(() => {
@@ -641,7 +644,7 @@ export default class SupportShowPage extends Page<any> {
         if (state) state.busy = false;
         if (body) body.loading = false;
         console.error('[linkrobins/support] edit reply failed:', err);
-        showError(app.translator.trans('linkrobins-support.forum.errors.save_edit'));
+        showApiError(err, app.translator.trans('linkrobins-support.forum.errors.save_edit'));
         m.redraw();
       });
   }
@@ -661,7 +664,7 @@ export default class SupportShowPage extends Page<any> {
     this._setReplyBusy(reply.id(), true);
 
     reply
-      .save({ isDeleted })
+      .save({ isDeleted }, { errorHandler: () => {} })
       .then(() => {
         this._setReplyBusy(reply.id(), false);
         m.redraw();
@@ -669,7 +672,8 @@ export default class SupportShowPage extends Page<any> {
       .catch((err: any) => {
         this._setReplyBusy(reply.id(), false);
         console.error('[linkrobins/support] toggle delete failed:', err);
-        showError(
+        showApiError(
+          err,
           isDeleted
             ? app.translator.trans('linkrobins-support.forum.errors.delete_reply')
             : app.translator.trans('linkrobins-support.forum.errors.restore_reply')
@@ -705,7 +709,7 @@ export default class SupportShowPage extends Page<any> {
       .catch((err: any) => {
         this._setReplyBusy(reply.id(), false);
         console.error('[linkrobins/support] force delete failed:', err);
-        showError(app.translator.trans('linkrobins-support.forum.errors.delete_reply_forever'));
+        showApiError(err, app.translator.trans('linkrobins-support.forum.errors.delete_reply_forever'));
         m.redraw();
       });
   }
@@ -742,7 +746,7 @@ export default class SupportShowPage extends Page<any> {
     m.redraw();
 
     this.ticket
-      .save({ isDeleted })
+      .save({ isDeleted }, { errorHandler: () => {} })
       .then(() => {
         this._ticketBusy = false;
         m.redraw();
@@ -750,7 +754,8 @@ export default class SupportShowPage extends Page<any> {
       .catch((err: any) => {
         this._ticketBusy = false;
         console.error('[linkrobins/support] ticket delete toggle failed:', err);
-        showError(
+        showApiError(
+          err,
           isDeleted
             ? app.translator.trans('linkrobins-support.forum.errors.delete_ticket')
             : app.translator.trans('linkrobins-support.forum.errors.restore_ticket')
@@ -779,7 +784,7 @@ export default class SupportShowPage extends Page<any> {
       .catch((err: any) => {
         this._ticketBusy = false;
         console.error('[linkrobins/support] ticket force delete failed:', err);
-        showError(app.translator.trans('linkrobins-support.forum.errors.delete_ticket_forever'));
+        showApiError(err, app.translator.trans('linkrobins-support.forum.errors.delete_ticket_forever'));
         m.redraw();
       });
   }
@@ -887,7 +892,7 @@ export default class SupportShowPage extends Page<any> {
         this.posting = false;
         if (body) body.loading = false;
         console.error('[linkrobins/support] reply failed:', err);
-        showError(app.translator.trans('linkrobins-support.forum.errors.post_reply'));
+        showApiError(err, app.translator.trans('linkrobins-support.forum.errors.post_reply'));
         m.redraw();
       });
   }

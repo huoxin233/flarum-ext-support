@@ -72,6 +72,21 @@ export function formatDate(value: Date | string | null | undefined): string {
   }
 }
 
+export function extractApiErrorMessage(err: any, fallback: any): any {
+  try {
+    const errors = err && err.response && err.response.errors;
+    if (Array.isArray(errors) && errors[0]) {
+      const detail = errors[0].detail || errors[0].title;
+      if (detail) return detail;
+    }
+  } catch (e) {}
+  return fallback;
+}
+
+export function showApiError(err: any, fallback: any): void {
+  showError(extractApiErrorMessage(err, fallback));
+}
+
 export function showError(message: any): void {
   try {
     if (app && app.alerts && typeof app.alerts.show === 'function') {

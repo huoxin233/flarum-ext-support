@@ -64,6 +64,10 @@ abstract class AbstractTicketType implements TicketTypeInterface
     {
     }
 
+    public function onDeciding(SupportTicket $ticket, ?string $newDecision, ?string $oldDecision, User $actor): void
+    {
+    }
+
     public function onDecided(SupportTicket $ticket, string $newDecision, ?string $oldDecision, ?User $actor): void
     {
     }

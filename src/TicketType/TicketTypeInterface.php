@@ -76,6 +76,11 @@ interface TicketTypeInterface
     public function onCreated(SupportTicket $ticket, array $data, User $actor): void;
 
     /**
+     * Hook before a ticket decision update is persisted. Throw an exception to reject the change.
+     */
+    public function onDeciding(SupportTicket $ticket, ?string $newDecision, ?string $oldDecision, User $actor): void;
+
+    /**
      * Hook when a ticket decision is updated by staff (e.g. accepted, rejected).
      */
     public function onDecided(SupportTicket $ticket, string $newDecision, ?string $oldDecision, ?User $actor): void;
