@@ -320,6 +320,7 @@ export default class SupportComposePage extends Page {
             : app.translator.trans('linkrobins-support.forum.compose.title')}
         </h1>
         {this._renderChosenCategory()}
+        {this._renderCategoryDescription()}
       </header>
     );
   }
@@ -415,6 +416,28 @@ export default class SupportComposePage extends Page {
       <div className="LinkRobinsSupport-chosenCategory">
         {c.icon() && icon(c.icon(), { className: 'LinkRobinsSupport-chosenCategory-icon', style: color ? { color } : undefined })}
         <span className="LinkRobinsSupport-chosenCategory-name">{c.name() || ''}</span>
+      </div>
+    );
+  }
+
+  // Category instructions banner shown beneath the chosen-category chip so
+  // users can reference guidelines while filling out the ticket form.
+  _renderCategoryDescription() {
+    const c = this._chosenCategory();
+    const raw = c && c.description && c.description();
+    const desc = typeof raw === 'string' ? raw.trim() : '';
+    if (!desc) return null;
+
+    const color = (c && c.color && c.color()) || null;
+
+    return (
+      <div className="LinkRobinsSupport-categoryNotice" style={color ? { borderLeftColor: color } : undefined}>
+        {icon('fas fa-info-circle', {
+          className: 'LinkRobinsSupport-categoryNotice-icon',
+          style: color ? { color } : undefined,
+          'aria-hidden': 'true',
+        })}
+        <div className="LinkRobinsSupport-categoryNotice-text">{desc}</div>
       </div>
     );
   }
