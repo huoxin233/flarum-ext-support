@@ -55,6 +55,11 @@ interface TicketTypeInterface
     public function isAppeal(): bool;
 
     /**
+     * Whether creating a ticket of this type requires a non-empty opening message.
+     */
+    public function requiresMessage(): bool;
+
+    /**
      * Check rate limits for ticket creation. Return null to use default rate limiting.
      *
      * @return array{ok: bool, reason?: string, message?: string, meta?: array<string, mixed>}|null

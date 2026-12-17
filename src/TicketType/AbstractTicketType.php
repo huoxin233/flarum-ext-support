@@ -48,6 +48,11 @@ abstract class AbstractTicketType implements TicketTypeInterface
         return false;
     }
 
+    public function requiresMessage(): bool
+    {
+        return true;
+    }
+
     /**
      * @return array{ok: bool, reason?: string, message?: string, meta?: array<string, mixed>}|null
      */

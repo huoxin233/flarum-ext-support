@@ -106,7 +106,10 @@ class CreateTicketController extends AbstractCreateController
 
             $ticket->save();
 
-            $this->replyCreator->create($actor, $ticket, $firstPost, false);
+            $hasFirstPost = is_string($firstPost) && trim($firstPost) !== '';
+            if ($category->ticketType()->requiresMessage() || $hasFirstPost) {
+                $this->replyCreator->create($actor, $ticket, $firstPost, false);
+            }
 
             $category->ticketType()->onCreated($ticket, $data, $actor);
 

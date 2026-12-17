@@ -41,6 +41,7 @@ class SupportCategorySerializer extends AbstractSerializer
             'position'         => (int) $category->position,
             'isAppeal'         => $category->ticketType()->isAppeal(),
             'ticketType'       => $category->ticket_type ?: StandardTicketType::ID,
+            'requiresMessage'  => $category->ticketType()->requiresMessage(),
             'allowedDecisions' => array_values($category->ticketType()->allowedDecisions()),
             'allowedGroupIds'  => $category->allowed_group_ids,
             'canCreate'        => $category->canCreate($this->actor),

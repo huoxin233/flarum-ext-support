@@ -181,9 +181,10 @@ return [
                 $types = [];
                 foreach ($manager->all() as $id => $driver) {
                     $types[] = [
-                        'id'       => $id,
-                        'name'     => $driver->name(),
-                        'isAppeal' => $driver->isAppeal(),
+                        'id'              => $id,
+                        'name'            => $driver->name(),
+                        'isAppeal'        => $driver->isAppeal(),
+                        'requiresMessage' => $driver->requiresMessage(),
                     ];
                 }
                 $attributes['supportTicketTypes'] = $types;

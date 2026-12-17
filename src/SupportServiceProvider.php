@@ -309,6 +309,13 @@ class SupportServiceProvider extends AbstractServiceProvider
      */
     protected static function isOpeningMessage(SupportReply $reply): bool
     {
+        // When SupportReplyCreator preloads the parent ticket, wasRecentlyCreated
+        // distinguishes the opening message created with the ticket from the
+        // first follow-up reply on a ticket opened without an initial message.
+        if ($reply->relationLoaded('ticket') && $reply->ticket !== null) {
+            return (bool) $reply->ticket->wasRecentlyCreated;
+        }
+
         return ! SupportReply::withTrashed()
             ->where('ticket_id', $reply->ticket_id)
             ->where('id', '<', $reply->id)

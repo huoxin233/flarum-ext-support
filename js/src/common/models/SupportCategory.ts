@@ -16,6 +16,7 @@ export default class SupportCategory extends Model {
   isAppeal = Model.attribute<boolean>('isAppeal');
   isSilent = Model.attribute<boolean>('isSilent');
   ticketType = Model.attribute<string | null>('ticketType');
+  requiresMessage = Model.attribute<boolean>('requiresMessage');
   allowedGroupIds = Model.attribute<number[] | null>('allowedGroupIds');
   canCreate = Model.attribute<boolean>('canCreate');
   allowedDecisions = Model.attribute<string[] | null>('allowedDecisions');

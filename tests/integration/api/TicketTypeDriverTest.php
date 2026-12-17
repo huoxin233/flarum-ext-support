@@ -808,6 +808,84 @@ class TicketTypeDriverTest extends TestCase
     }
 
     /** @test */
+    public function requires_message_is_serialized_and_controls_optional_first_post(): void
+    {
+        CustomTestTicketType::resetState();
+
+        // Standard category defaults to requiresMessage = true and still rejects empty firstPost.
+        $standardCat = json_decode((string) $this->send($this->request('GET', '/api/linkrobins-support-categories/1', ['authenticatedAs' => 2]))->getBody(), true);
+        $this->assertTrue($standardCat['data']['attributes']['requiresMessage']);
+
+        $rejected = $this->send(
+            $this->request('POST', '/api/linkrobins-support-tickets', [
+                'authenticatedAs' => 2,
+                'json' => $this->ticketBody(['subject' => 'Needs message'], categoryId: 1),
+            ])
+        );
+        $this->assertEquals(400, $rejected->getStatusCode(), (string) $rejected->getBody());
+
+        // Custom type with requiresMessage = false exposes false and allows creating without firstPost.
+        CustomTestTicketType::$requiresMessage = false;
+        $customCat = json_decode((string) $this->send($this->request('GET', '/api/linkrobins-support-categories/3', ['authenticatedAs' => 2]))->getBody(), true);
+        $this->assertFalse($customCat['data']['attributes']['requiresMessage']);
+
+        $created = $this->send(
+            $this->request('POST', '/api/linkrobins-support-tickets', [
+                'authenticatedAs' => 2,
+                'json' => $this->ticketBody(['subject' => 'Form-only ticket', 'firstPost' => '   '], categoryId: 3),
+            ])
+        );
+        $this->assertEquals(201, $created->getStatusCode(), (string) $created->getBody());
+        $createdBody = json_decode((string) $created->getBody(), true);
+        $ticketId = (int) $createdBody['data']['id'];
+
+        $this->assertTrue(CustomTestTicketType::$onCreatingCalled);
+        $this->assertTrue(CustomTestTicketType::$onCreatedCalled);
+        $this->assertSame(0, $createdBody['data']['attributes']['replyCount']);
+        $this->assertEquals(0, $this->database()->table('linkrobins_support_replies')->where('ticket_id', $ticketId)->count());
+
+        // A follow-up reply on a body-less ticket must still fire ReplyCreated (not be treated as opening message).
+        $replyCreatedCount = 0;
+        $events = $this->app()->getContainer()->make(\Illuminate\Contracts\Events\Dispatcher::class);
+        $events->listen(\LinkRobins\Support\Event\ReplyCreated::class, function () use (&$replyCreatedCount) {
+            $replyCreatedCount++;
+        });
+
+        $followUp = $this->send(
+            $this->request('POST', '/api/linkrobins-support-replies', [
+                'authenticatedAs' => 3,
+                'json' => [
+                    'data' => [
+                        'attributes' => ['content' => 'Staff initial review'],
+                        'relationships' => [
+                            'ticket' => ['data' => ['type' => 'linkrobins-support-tickets', 'id' => (string) $ticketId]],
+                        ],
+                    ],
+                ],
+            ])
+        );
+        $this->assertEquals(201, $followUp->getStatusCode(), (string) $followUp->getBody());
+        $this->assertSame(1, $replyCreatedCount);
+    }
+
+    /** @test */
+    public function optional_message_ticket_still_saves_first_post_when_provided(): void
+    {
+        CustomTestTicketType::resetState();
+        CustomTestTicketType::$requiresMessage = false;
+
+        $withOptional = $this->send(
+            $this->request('POST', '/api/linkrobins-support-tickets', [
+                'authenticatedAs' => 2,
+                'json' => $this->ticketBody(['subject' => 'With note', 'firstPost' => 'Optional attachment'], categoryId: 3),
+            ])
+        );
+        $this->assertEquals(201, $withOptional->getStatusCode(), (string) $withOptional->getBody());
+        $optionalId = (int) json_decode((string) $withOptional->getBody(), true)['data']['id'];
+        $this->assertEquals(1, $this->database()->table('linkrobins_support_replies')->where('ticket_id', $optionalId)->count());
+    }
+
+    /** @test */
     public function ticket_type_manager_lists_appeal_like_types(): void
     {
         /** @var TicketTypeManager $manager */
@@ -828,6 +906,7 @@ class CustomTestTicketType extends AbstractTicketType
     public static ?int $decidingActorId = null;
     public static ?string $decidedTo = null;
     public static bool $allowCreate = true;
+    public static bool $requiresMessage = true;
     public static bool $rateLimitExceeded = false;
     public static ?string $statusChangedTo = null;
     public static ?string $statusChangedFrom = null;
@@ -845,6 +924,7 @@ class CustomTestTicketType extends AbstractTicketType
         self::$decidingActorId = null;
         self::$decidedTo = null;
         self::$allowCreate = true;
+        self::$requiresMessage = true;
         self::$rateLimitExceeded = false;
         self::$statusChangedTo = null;
         self::$statusChangedFrom = null;
@@ -866,6 +946,11 @@ class CustomTestTicketType extends AbstractTicketType
     public function canCreate(User $actor, SupportCategory $category): bool
     {
         return self::$allowCreate;
+    }
+
+    public function requiresMessage(): bool
+    {
+        return self::$requiresMessage;
     }
 
     public function checkRateLimit(User $actor, SupportCategory $category, RateLimiter $limiter): ?array
