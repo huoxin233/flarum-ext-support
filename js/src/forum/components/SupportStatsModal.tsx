@@ -26,7 +26,7 @@ function periodLabel(start: string, days: number): string {
 
 /**
  * Staff-only support stats in a wide modal, opened from the account menu.
- * Laid out the way LR Birdseye's Analytics modal is (range buttons at the
+ * Laid out the way Birdseye's Analytics modal is (range buttons at the
  * top right, a row of tiles, titled cards), so the two read as one product;
  * keep them in step. Everything comes from GET /api/linkrobins-support-stats,
  * which is staff-only on the server too.

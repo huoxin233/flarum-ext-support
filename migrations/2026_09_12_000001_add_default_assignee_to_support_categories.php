@@ -22,7 +22,7 @@ use Illuminate\Database\Schema\Builder;
 // re-checks their staff permission on every use, so a row pointing at a
 // deleted account reads exactly like an unset one: no routing, and the whole
 // staff list is notified.
-return [
+return \LinkRobins\Support\Database\AdoptOldInstall::guard(__FILE__, [
     'up' => function (Builder $schema) {
         if ($schema->hasColumn('linkrobins_support_categories', 'default_assignee_id')) {
             return; // already applied -- avoid a duplicate-column error on re-run
@@ -43,4 +43,4 @@ return [
             $table->dropColumn('default_assignee_id');
         });
     },
-];
+]);

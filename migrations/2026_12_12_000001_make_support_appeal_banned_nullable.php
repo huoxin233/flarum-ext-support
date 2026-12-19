@@ -14,7 +14,7 @@ use Illuminate\Database\Schema\Builder;
 // NULL. With this column NOT NULL, Postgres rejected the save and every
 // anonymization request failed. NULL reads as "not appeal-banned"
 // everywhere ((bool) casts, and the filter treats NULL as false).
-return [
+return \LinkRobins\Support\Database\AdoptOldInstall::guard(__FILE__, [
     'up' => function (Builder $schema) {
         $schema->table('users', function (Blueprint $table) {
             $table->boolean('support_appeal_banned')->nullable()->default(false)->change();
@@ -26,4 +26,4 @@ return [
             $table->boolean('support_appeal_banned')->nullable(false)->default(false)->change();
         });
     },
-];
+]);

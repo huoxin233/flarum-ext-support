@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Builder;
 // helper is columns-only and cannot express the deleted_at index this
 // migration adds. The up/down are also guarded to be idempotent on a partial
 // migration state (see comments below).
-return [
+return \LinkRobins\Support\Database\AdoptOldInstall::guard(__FILE__, [
     'up' => function (Builder $schema) {
         if ($schema->hasColumn('linkrobins_support_tickets', 'deleted_at')) {
             return; // already applied -- avoid a duplicate-column error on re-run
@@ -31,4 +31,4 @@ return [
             $table->dropColumn('deleted_at');
         });
     },
-];
+]);

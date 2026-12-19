@@ -10,7 +10,7 @@
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\Builder;
 
-return [
+return \LinkRobins\Support\Database\AdoptOldInstall::guard(__FILE__, [
     'up' => function (Builder $schema) {
         $schema->table('linkrobins_support_categories', function (Blueprint $table) use ($schema) {
             if (! $schema->hasColumn('linkrobins_support_categories', 'default_assigned_group_id')) {
@@ -43,4 +43,4 @@ return [
             }
         });
     },
-];
+]);

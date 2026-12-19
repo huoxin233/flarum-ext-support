@@ -13,10 +13,10 @@ use Illuminate\Database\Schema\Builder;
 // provider, model and prices, the monthly spend, and a provider key when one was saved through the
 // admin panel. Nothing changes on upgrade. Uninstalling the extension runs `down`, which removes
 // those rows so a stored key does not outlive the extension.
-return [
+return \LinkRobins\Support\Database\AdoptOldInstall::guard(__FILE__, [
     'up' => function (Builder $schema) {
     },
     'down' => function (Builder $schema) {
         $schema->getConnection()->table('settings')->where('key', 'like', 'linkrobins-support.chat%')->delete();
     },
-];
+]);

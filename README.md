@@ -1,4 +1,4 @@
-# Link Robins Support
+# Support
 
 A private support-desk extension for Flarum 2. Lets registered users open
 support tickets with staff, with an emphasis on workflows that keep
@@ -139,7 +139,7 @@ forum-wide moderation actions (suspensions, bans) honest.
 ## Installation
 
 ```bash
-composer require linkrobins/support
+composer require kbexit/support
 ```
 
 Then toggle the extension on in the admin panel's Extensions page.
@@ -147,7 +147,7 @@ Then toggle the extension on in the admin panel's Extensions page.
 ### Updating
 
 ```bash
-composer update linkrobins/support
+composer update kbexit/support
 php flarum migrate
 php flarum cache:clear
 ```
@@ -175,7 +175,7 @@ a separate permission for it.
 
 ## Admin UI
 
-Settings live at admin → Extensions → LR Support, in these sections:
+Settings live at admin → Extensions → Support, in these sections:
 
 - **Categories.** CRUD for ticket categories, including each category's
   default routing policy (all staff, target staff group, auto-assigned
@@ -197,11 +197,11 @@ Settings live at admin → Extensions → LR Support, in these sections:
 
 A small chat panel that answers from your own help content and hands people to a ticket when it cannot. It works on any Flarum 2 forum, with or without the wiki, tags or any other extension, and on SQLite, MySQL, MariaDB and PostgreSQL. It starts off.
 
-In **Admin → LR Support → Support chat**, turn on the launcher for members. Guest access and provider-written replies have separate switches; all three start off. Without a provider the chat lists the best matching articles and lets members open a ticket. Guests must sign in to open a ticket.
+In **Admin → Support → Support chat**, turn on the launcher for members. Guest access and provider-written replies have separate switches; all three start off. Without a provider the chat lists the best matching articles and lets members open a ticket. Guests must sign in to open a ticket.
 
 ### Choose sources
 
-- Enable **linkrobins/wiki** (1.12 or later) for published articles and FAQs. **Exclude Wiki articles** leaves them out.
+- Enable **kbexit/wiki** for published articles and FAQs. **Exclude Wiki articles** leaves them out.
 - With **flarum/tags** enabled, enter comma-separated tag slugs such as `guides,announcements`. The chat searches the opening comment of the latest 100 visible discussions in those tags. Pick tags where you trust the authors.
 - Any other extension can add its own posts, see below.
 
@@ -656,6 +656,19 @@ app.initializers.add('vendor-example-support', () => {
   }
 });
 ```
+
+## Updating from linkrobins/support
+
+```bash
+composer remove linkrobins/support --no-update
+composer require kbexit/support
+php flarum migrate
+php flarum cache:clear
+```
+
+Then enable Support again under Admin → Extensions. Your settings and data are kept. Its database tables are adopted as they are; nothing is created twice.
+
+Uninstalling the old version keeps your data. Don't use **Purge** on it in Admin → Extensions: that deletes its tables and settings.
 
 ## Links
 
