@@ -3,7 +3,7 @@
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\Builder;
 
-return [
+return \LinkRobins\Support\Database\AdoptOldInstall::guard(__FILE__, [
     'up' => function (Builder $schema) {
         if ($schema->hasColumn('linkrobins_support_categories', 'allowed_group_ids')) {
             return;
@@ -21,4 +21,4 @@ return [
             $table->dropColumn('allowed_group_ids');
         });
     },
-];
+]);

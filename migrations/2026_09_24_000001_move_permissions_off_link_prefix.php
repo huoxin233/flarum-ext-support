@@ -31,7 +31,7 @@ $rename = function (Builder $schema, array $map) {
     }
 };
 
-return [
+return \LinkRobins\Support\Database\AdoptOldInstall::guard(__FILE__, [
     'up'   => fn (Builder $schema) => $rename($schema, $map),
     'down' => fn (Builder $schema) => $rename($schema, array_flip($map)),
-];
+]);

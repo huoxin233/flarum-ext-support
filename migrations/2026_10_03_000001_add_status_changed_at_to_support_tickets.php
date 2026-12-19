@@ -14,7 +14,7 @@ use Illuminate\Database\Schema\Builder;
 // closed in bulk the first time the scheduler runs. Other statuses are left
 // null; the column is only read for resolved tickets, and any later status
 // change stamps it.
-return [
+return \LinkRobins\Support\Database\AdoptOldInstall::guard(__FILE__, [
     'up' => function (Builder $schema) {
         if (! $schema->hasColumn('linkrobins_support_tickets', 'status_changed_at')) {
             $schema->table('linkrobins_support_tickets', function (Blueprint $table) {
@@ -37,4 +37,4 @@ return [
             $table->dropColumn('status_changed_at');
         });
     },
-];
+]);

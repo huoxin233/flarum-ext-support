@@ -137,7 +137,7 @@ app.initializers.add('linkrobins-support', () => {
   });
 
   // Support stats for staff, in the account menu beside the Support link,
-  // opening a modal the way LR Birdseye's Analytics item does.
+  // opening a modal the way Birdseye's Analytics item does.
   extend('flarum/forum/components/SessionDropdown' as any, 'items', (items: any) => {
     if (!app.session || !app.session.user || !readForumAttribute('canHandleSupportTickets')) return;
     items.add(

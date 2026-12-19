@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Builder;
 
 // Ticket priority for staff triage: low, normal or urgent. Every existing
 // ticket starts as normal, so nothing reorders on upgrade.
-return [
+return \LinkRobins\Support\Database\AdoptOldInstall::guard(__FILE__, [
     'up' => function (Builder $schema) {
         if ($schema->hasColumn('linkrobins_support_tickets', 'priority')) {
             return;
@@ -25,4 +25,4 @@ return [
             $table->dropColumn('priority');
         });
     },
-];
+]);

@@ -1,5 +1,5 @@
 {
-    "name": "linkrobins/support",
+    "name": "kbexit/support",
     "description": "Support ticket system for Flarum. Users open tickets, staff handle them in a private threaded view. Banned users can submit ban appeals with rate limits.",
     "type": "flarum-extension",
     "license": "MIT",
@@ -10,15 +10,15 @@
         "helpdesk",
         "appeals"
     ],
-    "homepage": "https://linkrobins.com/extensions/support",
+    "homepage": "https://linkrobins.com/Karl/flarum-support",
     "support": {
         "issues": "https://linkrobins.com/Karl/flarum-support/issues",
         "source": "https://linkrobins.com/Karl/flarum-support"
     },
     "authors": [
         {
-            "name": "Link Robins",
-            "email": "karl@linkrobins.com"
+            "name": "Karl Bullock",
+            "homepage": "https://linkrobins.com/Karl/flarum-support"
         }
     ],
     "require": {
@@ -30,13 +30,13 @@
         "flarum/testing": "^2.0",
         "flarum/phpstan": "^2.0",
         "flarum/realtime": "^2.0",
-        "linkrobins/wiki": "^1.12",
+        "kbexit/wiki": "^1.12",
         "flarum/tags": "^2.0"
     },
     "minimum-stability": "beta",
     "prefer-stable": true,
     "suggest": {
-        "linkrobins/wiki": "Published articles and FAQs for support chat.",
+        "kbexit/wiki": "Published articles and FAQs for support chat.",
         "flarum/tags": "Include opening posts from selected discussion tags in chat.",
         "ext-sodium": "With SUPPORT_CHAT_MASTER_KEY set, encrypt chat provider credentials saved through the admin panel (otherwise they are stored as entered).",
         "fof/upload": "For file attachments on tickets and replies. The support extension automatically renders an 'Attach files' button when this is installed.",
@@ -72,7 +72,7 @@
     },
     "extra": {
         "flarum-extension": {
-            "title": "LR Support",
+            "title": "Support",
             "category": "feature",
             "icon": {
                 "name": "fas fa-life-ring",
@@ -87,5 +87,8 @@
                 "jsCommon": true
             }
         }
+    },
+    "replace": {
+        "linkrobins/support": "*"
     }
 }

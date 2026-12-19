@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 // ticket lists. One row per ticket per reader, overwritten on every visit.
 // Short table name for the same reason as linkrobins_support_events: the
 // foreign key identifiers carry the table prefix and MySQL caps them at 64.
-return Migration::createTableIfNotExists('linkrobins_support_reads', function (Blueprint $table) {
+return \LinkRobins\Support\Database\AdoptOldInstall::guard(__FILE__, Migration::createTableIfNotExists('linkrobins_support_reads', function (Blueprint $table) {
     $table->integer('ticket_id')->unsigned();
     $table->integer('user_id')->unsigned();
     $table->dateTime('last_read_at');
@@ -21,4 +21,4 @@ return Migration::createTableIfNotExists('linkrobins_support_reads', function (B
     $table->foreign('user_id')
         ->references('id')->on('users')
         ->cascadeOnDelete();
-});
+}));

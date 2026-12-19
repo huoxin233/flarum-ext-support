@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Builder;
 // helper is columns-only and cannot express the deleted_at index or the
 // edited_by_user_id foreign key this migration needs. The down() is also
 // deliberately hand-written to be idempotent and cross-DB safe (see below).
-return [
+return \LinkRobins\Support\Database\AdoptOldInstall::guard(__FILE__, [
     'up' => function (Builder $schema) {
         if ($schema->hasColumn('linkrobins_support_replies', 'deleted_at')) {
             return; // already applied
@@ -50,4 +50,4 @@ return [
             $table->dropColumn(['deleted_at', 'edited_at', 'edited_by_user_id']);
         });
     },
-];
+]);

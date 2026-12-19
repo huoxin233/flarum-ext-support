@@ -67,7 +67,7 @@ class KnowledgeSearch
     public function available(): bool
     {
         return ! $this->settings->get('linkrobins-support.chat_disable_wiki')
-            && $this->extensions->isEnabled('linkrobins-wiki')
+            && ($this->extensions->isEnabled('kbexit-wiki') || $this->extensions->isEnabled('linkrobins-wiki'))
             && class_exists(\LinkRobins\Wiki\WikiArticle::class)
             // An older wiki without these (it is only suggested, not required) simply gives the chat no articles.
             && $this->has('LinkRobins\\Wiki\\Access\\WikiAbilities', 'scopeVisibleArticles')

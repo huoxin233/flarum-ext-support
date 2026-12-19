@@ -16,7 +16,7 @@ use Illuminate\Database\Schema\Blueprint;
 // characters, so a longer name breaks installs that use a table prefix. The
 // from/to assignee columns carry no foreign key for the same reason; a
 // deleted account simply reads as "a deleted user".
-return Migration::createTableIfNotExists('linkrobins_support_events', function (Blueprint $table) {
+return \LinkRobins\Support\Database\AdoptOldInstall::guard(__FILE__, Migration::createTableIfNotExists('linkrobins_support_events', function (Blueprint $table) {
     $table->increments('id');
     $table->integer('ticket_id')->unsigned();
     $table->integer('user_id')->unsigned()->nullable();
@@ -36,4 +36,4 @@ return Migration::createTableIfNotExists('linkrobins_support_events', function (
     $table->foreign('user_id')
         ->references('id')->on('users')
         ->nullOnDelete();
-});
+}));
