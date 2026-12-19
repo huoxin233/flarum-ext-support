@@ -657,6 +657,11 @@ app.initializers.add('vendor-example-support', () => {
 });
 ```
 
+## Links
+
+- [Source](https://linkrobins.com/Karl/flarum-support)
+- [Issues](https://linkrobins.com/Karl/flarum-support/issues)
+
 ## License
 
 MIT.
