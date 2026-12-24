@@ -308,6 +308,13 @@ class SupportServiceProvider extends AbstractServiceProvider
      */
     protected static function isOpeningMessage(SupportReply $reply): bool
     {
+        // SupportReplyResource marks replies created via createFirstReply() so
+        // the first follow-up reply on a body-less ticket (requiresMessage=false)
+        // is not misidentified as an opening message and silenced.
+        if ($reply->isOpeningMessage !== null) {
+            return $reply->isOpeningMessage;
+        }
+
         return ! SupportReply::withTrashed()
             ->where('ticket_id', $reply->ticket_id)
             ->where('id', '<', $reply->id)

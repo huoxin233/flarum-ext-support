@@ -156,13 +156,12 @@ class SupportTicketResource extends AbstractDatabaseResource
             // Write-only virtual field carrying the ticket's opening message.
             // It maps to no column; create() consumes the raw value from the
             // request body and posts it as the first reply inside the same
-            // transaction (see create()), so a ticket can never be saved
-            // without its body. Mirrors how core's DiscussionResource accepts
-            // `content` for the first post. requiredOnCreate guarantees the
-            // attribute is present; the reply resource enforces non-empty.
+            // transaction when required by the ticket type or provided
+            // optionally (see create()). Mirrors how core's DiscussionResource
+            // accepts `content` for the first post.
             Schema\Str::make('firstPost')
                 ->writableOnCreate()
-                ->requiredOnCreate()
+                ->nullable()
                 ->maxLength(63000)
                 ->visible(false)
                 ->set(fn () => null),
@@ -515,6 +514,11 @@ class SupportTicketResource extends AbstractDatabaseResource
             );
         }
 
+        $firstPost = data_get($body, 'data.attributes.firstPost');
+        if ($category->ticketType()->requiresMessage() && (! is_string($firstPost) || trim($firstPost) === '')) {
+            throw new BadRequestException($this->translator->trans('linkrobins-support.api.reply_content_required'));
+        }
+
         // Auto-assign, when the category routes to someone. effective...()
         // returns null if that user is no longer staff, which leaves the
         // ticket unassigned -- and SupportNotifier then notifies the whole
@@ -586,12 +590,14 @@ class SupportTicketResource extends AbstractDatabaseResource
             $ticket = parent::create($model, $context);
 
             // Post the opening message as the ticket's first reply, atomically
-            // with the insert above. This used to be a second client request
-            // (save ticket, then POST reply): if that second request failed,
-            // the forum was left with a subject-only ticket the owner couldn't
-            // fix. Creating it here, in the same transaction, means a failed
-            // body rolls the whole thing back -- no body-less tickets.
-            $this->createFirstReply($ticket, $context);
+            // with the insert above, when the ticket type requires one or when
+            // the user optionally supplied one. A failure here rolls the whole
+            // ticket insert back.
+            $firstPost = data_get($context->body(), 'data.attributes.firstPost');
+            $hasFirstPost = is_string($firstPost) && trim($firstPost) !== '';
+            if (! $category || $category->ticketType()->requiresMessage() || $hasFirstPost) {
+                $this->createFirstReply($ticket, $context);
+            }
 
             $rawBody = (array) $context->request->getParsedBody();
             $data = (array) ($rawBody['data'] ?? []);
@@ -647,11 +653,17 @@ class SupportTicketResource extends AbstractDatabaseResource
     {
         $content = data_get($context->body(), 'data.attributes.firstPost');
 
-        $context->api
+        $api = $context->api
             ->forResource(SupportReplyResource::class)
-            ->forEndpoint('create')
-            ->withRequest($context->request)
-            ->process([
+            ->forEndpoint('create');
+
+        if ($context instanceof FlarumContext) {
+            $api = $api->withRequest(
+                $context->request->withAttribute('linkrobinsSupportOpeningTicketId', (int) $ticket->id)
+            );
+        }
+
+        $api->process([
                 'data' => [
                     'attributes' => [
                         'content' => $content,

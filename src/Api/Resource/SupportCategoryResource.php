@@ -202,6 +202,9 @@ class SupportCategoryResource extends AbstractDatabaseResource
                     return $cat->canCreate($context->getActor());
                 }),
 
+            Schema\Boolean::make('requiresMessage')
+                ->get(fn (SupportCategory $cat) => $cat->ticketType()->requiresMessage()),
+
             Schema\Boolean::make('isSilent')
                 ->property('is_silent')
                 ->visible(fn (SupportCategory $cat, FlarumContext $context) => SupportAbilities::isStaff($context->getActor()))

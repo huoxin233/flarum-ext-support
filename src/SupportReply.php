@@ -33,6 +33,13 @@ class SupportReply extends AbstractModel implements Formattable
 
     public $timestamps = true;
 
+    /**
+     * Transient marker set by SupportReplyResource when creating a reply, to
+     * distinguish the opening message created with a ticket from a follow-up
+     * reply on a ticket opened without an initial message.
+     */
+    public ?bool $isOpeningMessage = null;
+
     // ticket_id and user_id are set by the resource controller. is_internal_note
     // is set from the request after permission check (only staff can mark a
     // reply internal). deleted_at, edited_at, edited_by_user_id are handled
