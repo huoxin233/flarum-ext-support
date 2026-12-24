@@ -26,7 +26,7 @@ class SupportChatWithoutWikiTest extends TestCase
         parent::setUp();
 
         // Only support: the wiki's tables do not exist in this database.
-        $this->extension('linkrobins-support');
+        $this->extension('kbexit-support');
         $this->setting('linkrobins-support.chat_enabled', '1');
         $this->setting('linkrobins-support.chat_guests', '1');
 

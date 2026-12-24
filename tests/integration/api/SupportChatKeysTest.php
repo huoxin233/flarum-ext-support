@@ -33,7 +33,7 @@ class SupportChatKeysTest extends TestCase
     public function setUp(): void
     {
         parent::setUp();
-        $this->extension('linkrobins-support');
+        $this->extension('kbexit-support');
         putenv('SUPPORT_CHAT_MASTER_KEY');
         putenv('SUPPORT_CHAT_ANTHROPIC_KEY');
         putenv('SUPPORT_CHAT_OPENAI_KEY');

@@ -10,6 +10,7 @@
 namespace LinkRobins\Support\Tests\integration\api;
 
 use Carbon\Carbon;
+use Flarum\Locale\TranslatorInterface;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
 use Flarum\User\User;
@@ -30,7 +31,7 @@ class TicketTypeDriverTest extends TestCase
     {
         parent::setUp();
 
-        $this->extension('linkrobins-support');
+        $this->extension('kbexit-support');
 
         $this->extend(
             (new TicketTypeExtend())
@@ -323,8 +324,9 @@ class TicketTypeDriverTest extends TestCase
         );
 
         $this->assertEquals(403, $createResponse->getStatusCode());
+        $translator = $this->app()->getContainer()->make(TranslatorInterface::class);
         $this->assertStringContainsString(
-            'category_not_permitted',
+            $translator->trans('linkrobins-support.api.category_not_permitted'),
             (string) $createResponse->getBody()
         );
     }
@@ -358,8 +360,9 @@ class TicketTypeDriverTest extends TestCase
         );
 
         $this->assertEquals(403, $forbiddenResponse->getStatusCode());
+        $translator = $this->app()->getContainer()->make(TranslatorInterface::class);
         $this->assertStringContainsString(
-            'category_not_permitted',
+            $translator->trans('linkrobins-support.api.category_not_permitted'),
             (string) $forbiddenResponse->getBody()
         );
 

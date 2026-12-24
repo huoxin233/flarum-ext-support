@@ -26,7 +26,7 @@ class RemindAwaitingTicketsTest extends ConsoleTestCase
     {
         parent::setUp();
 
-        $this->extension('linkrobins-support');
+        $this->extension('kbexit-support');
 
         $old = Carbon::now()->subDays(5);
         $recent = Carbon::now()->subDay();

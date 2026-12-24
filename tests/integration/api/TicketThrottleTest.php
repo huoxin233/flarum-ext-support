@@ -41,7 +41,7 @@ class TicketThrottleTest extends TestCase
     {
         parent::setUp();
 
-        $this->extension('linkrobins-support');
+        $this->extension('kbexit-support');
 
         $this->prepareDatabase([
             'users' => [

@@ -26,7 +26,7 @@ class SupportChatTest extends TestCase
     {
         parent::setUp();
 
-        $this->extension('linkrobins-wiki', 'linkrobins-support');
+        $this->extension('kbexit-wiki', 'kbexit-support');
         $this->setting('linkrobins-support.chat_enabled', '1');
         $this->setting('linkrobins-support.chat_guests', '1');
 

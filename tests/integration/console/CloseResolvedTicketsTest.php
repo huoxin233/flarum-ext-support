@@ -30,7 +30,7 @@ class CloseResolvedTicketsTest extends ConsoleTestCase
     {
         parent::setUp();
 
-        $this->extension('linkrobins-support');
+        $this->extension('kbexit-support');
 
         $old = Carbon::now()->subDays(10);
         $recent = Carbon::now()->subDays(2);
