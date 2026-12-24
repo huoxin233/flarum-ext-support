@@ -704,11 +704,21 @@ class SupportTicketResource extends AbstractDatabaseResource
         // rather than in the setter so a category move in the same request
         // counts, and rejected out loud so the staff member is not left
         // looking at a pick that silently never saved.
-        if ($model->isDirty('decision') && $model->decision !== null) {
+        if ($model->isDirty('decision')) {
             $category = $model->currentCategory();
-            $allowed = $category ? $category->ticketType()->allowedDecisions() : SupportTicket::ALL_DECISIONS;
-            if (! in_array($model->decision, $allowed, true)) {
-                throw new BadRequestException($this->translator->trans('linkrobins-support.api.decision_not_allowed'));
+            $newDecision = $model->decision;
+
+            if ($newDecision !== null) {
+                $allowed = $category ? $category->ticketType()->allowedDecisions() : SupportTicket::ALL_DECISIONS;
+                if (! in_array($newDecision, $allowed, true)) {
+                    throw new BadRequestException($this->translator->trans('linkrobins-support.api.decision_not_allowed'));
+                }
+            }
+
+            if ($category) {
+                $rawOriginal = $model->getOriginal('decision');
+                $oldDecision = is_string($rawOriginal) ? $rawOriginal : null;
+                $category->ticketType()->onDeciding($model, $newDecision, $oldDecision, $actor);
             }
         }
 

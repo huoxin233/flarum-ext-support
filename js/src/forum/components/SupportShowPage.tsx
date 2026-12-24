@@ -590,15 +590,18 @@ export default class SupportShowPage extends Page<any> {
     this.updating = true;
     m.redraw();
     this.ticket
-      .save({ decision })
+      .save({ decision }, { errorHandler: () => {} })
       .then(() => {
         this.updating = false;
         m.redraw();
+        this._refreshTicket();
       })
       .catch((err: any) => {
         this.updating = false;
         console.error('[linkrobins/support] decision update failed:', err);
-        showError(app.translator.trans('linkrobins-support.forum.errors.update_decision'));
+        const apiError = err && err.response && Array.isArray(err.response.errors) && err.response.errors[0];
+        const detail = apiError && (apiError.detail || apiError.title);
+        showError(detail || app.translator.trans('linkrobins-support.forum.errors.update_decision'));
         m.redraw();
       });
   }

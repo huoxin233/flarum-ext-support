@@ -558,6 +558,14 @@ class VerificationTicketType extends AbstractTicketType
         // Trigger post-creation integrations or external sync jobs
     }
 
+    public function onDeciding(SupportTicket $ticket, ?string $newDecision, ?string $oldDecision, User $actor): void
+    {
+        // Pre-save validation before a decision change is persisted; throw to abort
+        if ($newDecision === 'accepted' && ! $this->canAccept($ticket, $actor)) {
+            throw new \Tobyz\JsonApiServer\Exception\BadRequestException('Cannot accept this ticket yet.');
+        }
+    }
+
     public function onDecided(SupportTicket $ticket, string $newDecision, ?string $oldDecision, ?User $actor): void
     {
         // Automated workflows upon approval/rejection (e.g. assign group or update external API)
