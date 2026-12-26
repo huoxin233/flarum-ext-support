@@ -24,7 +24,7 @@
     "require": {
         "php": "^8.3",
         "guzzlehttp/guzzle": "^7.7",
-        "flarum/core": "^2.0"
+        "flarum/core": "^2.1"
     },
     "require-dev": {
         "flarum/testing": "^2.0",
