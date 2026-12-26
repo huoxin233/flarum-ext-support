@@ -261,6 +261,7 @@ return [
                                 'id' => $id,
                                 'name' => $driver->name(),
                                 'isAppeal' => $driver->isAppeal(),
+                                'requiresMessage' => $driver->requiresMessage(),
                             ];
                         }
                         return $types;

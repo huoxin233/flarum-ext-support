@@ -46,6 +46,11 @@ abstract class AbstractTicketType implements TicketTypeInterface
         return false;
     }
 
+    public function requiresMessage(): bool
+    {
+        return true;
+    }
+
     public function checkRateLimit(User $actor, SupportCategory $category, RateLimiter $limiter): ?array
     {
         return null;
