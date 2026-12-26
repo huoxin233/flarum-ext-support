@@ -26,7 +26,7 @@ class TicketCountsTest extends TestCase
     {
         parent::setUp();
 
-        $this->extension('linkrobins-support');
+        $this->extension('kbexit-support');
 
         $earlier = Carbon::now()->subHour();
         $now = Carbon::now()->subMinute();

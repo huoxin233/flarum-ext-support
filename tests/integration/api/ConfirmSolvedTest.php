@@ -35,7 +35,7 @@ class ConfirmSolvedTest extends TestCase
     {
         parent::setUp();
 
-        $this->extension('linkrobins-support');
+        $this->extension('kbexit-support');
 
         $now = Carbon::now();
         $t = fn (int $id, int $cat, string $status) => [
@@ -143,14 +143,19 @@ class ConfirmSolvedTest extends TestCase
         $staff = User::query()->find(3);
 
         $confirmed = new TicketStatusChangedBlueprint($ticket, 'closed', 'resolved', $owner);
-        $this->assertStringContainsString('confirmed_solved_body', $confirmed->emailBody($translator, $staff));
+        $this->assertSame(
+            $translator->trans('linkrobins-support.email.confirmed_solved_body', ['name' => $owner->display_name]),
+            $confirmed->emailBody($translator, $staff)
+        );
 
-        // flarum/testing loads no locale files, so these come back as keys,
-        // and the fallback substitutes the status parameter into the key text
-        // itself. Compare the two readers' wording instead of key names.
         $byStaff = new TicketStatusChangedBlueprint($ticket, 'resolved', 'in_progress', $staff);
         $otherStaff = User::query()->find(1);
         $this->assertNotEquals($byStaff->emailBody($translator, $owner), $byStaff->emailBody($translator, $otherStaff));
-        $this->assertStringContainsString('generic', $byStaff->emailBody($translator, $otherStaff));
+        $this->assertSame(
+            $translator->trans('linkrobins-support.email.status_changed_body_generic', [
+                'status' => $translator->trans(SupportTicket::statusLabelKey('resolved')),
+            ]),
+            $byStaff->emailBody($translator, $otherStaff)
+        );
     }
 }

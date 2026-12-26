@@ -26,7 +26,7 @@ class AssignedFilterTest extends TestCase
     {
         parent::setUp();
 
-        $this->extension('linkrobins-support');
+        $this->extension('kbexit-support');
 
         $now = Carbon::now();
 

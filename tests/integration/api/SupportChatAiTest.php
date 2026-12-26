@@ -29,7 +29,7 @@ class SupportChatAiTest extends TestCase
 
     private function seed(array $settings = []): void
     {
-        $this->extension('linkrobins-wiki', 'linkrobins-support');
+        $this->extension('kbexit-wiki', 'kbexit-support');
         $this->setting('linkrobins-support.chat_enabled', '1');
         $this->setting('linkrobins-support.chat_guests', '1');
         $this->setting('linkrobins-support.chat_ai', '1');

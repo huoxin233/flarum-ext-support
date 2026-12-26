@@ -25,7 +25,7 @@ class TicketStatsTest extends TestCase
     {
         parent::setUp();
 
-        $this->extension('linkrobins-support');
+        $this->extension('kbexit-support');
 
         $base = Carbon::now()->subDays(5)->startOfHour();
         $at = fn (int $hours) => $base->copy()->addHours($hours);

@@ -61,7 +61,7 @@ class TicketDomainEventsTest extends TestCase
         self::$throwOnStatusChange = false;
         self::$throwOnTicketCreated = false;
 
-        $this->extension('linkrobins-support');
+        $this->extension('kbexit-support');
 
         $this->extend(
             (new Extend\Event())

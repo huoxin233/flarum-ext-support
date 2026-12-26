@@ -40,7 +40,7 @@ class SupportChatHardeningTest extends TestCase
 
     private function seed(array $article = []): void
     {
-        $this->extension('linkrobins-wiki', 'linkrobins-support');
+        $this->extension('kbexit-wiki', 'kbexit-support');
         $this->setting('linkrobins-support.chat_enabled', '1');
         $this->setting('linkrobins-support.chat_guests', '1');
         $this->setting('linkrobins-support.chat_ai', '1');
@@ -323,7 +323,7 @@ class SupportChatHardeningTest extends TestCase
 
     private function model(array $queue, array &$history = [], array $settings = []): ProviderChatModel
     {
-        $this->extension('linkrobins-support');
+        $this->extension('kbexit-support');
         putenv('SUPPORT_CHAT_ANTHROPIC_KEY=' . 'test-key-' . bin2hex(random_bytes(8)));
         putenv('SUPPORT_CHAT_ANTHROPIC_URL');
         foreach (array_merge(['ai' => '1', 'provider' => 'anthropic', 'model' => 'demo', 'input_price' => '1', 'output_price' => '5'], $settings) as $name => $value) {

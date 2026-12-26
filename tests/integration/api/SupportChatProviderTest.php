@@ -18,7 +18,7 @@ class SupportChatProviderTest extends TestCase
     public function setUp(): void
     {
         parent::setUp();
-        $this->extension('linkrobins-support');
+        $this->extension('kbexit-support');
         putenv('SUPPORT_CHAT_MASTER_KEY='.base64_encode(random_bytes(32)));
     }
 
