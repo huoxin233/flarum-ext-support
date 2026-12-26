@@ -1,0 +1,15 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "packageRules": [
+    {
+      "description": "Flarum core and its extensions are followed by hand, to match the Flarum versions this extension supports",
+      "matchPackageNames": [
+        "flarum/**"
+      ],
+      "enabled": false
+    }
+  ]
+}

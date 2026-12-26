@@ -167,6 +167,11 @@ export default class SupportComposePage extends Page {
    */
   fields() {
     const items = new ItemList();
+    const cat = this._chosenCategory();
+    const requiresMessage = this._requiresMessage(cat);
+    const messageLabel = requiresMessage
+      ? app.translator.trans('linkrobins-support.forum.compose.message_label')
+      : app.translator.trans('linkrobins-support.forum.compose.message_label_optional');
 
     items.add(
       'subject',
@@ -189,15 +194,20 @@ export default class SupportComposePage extends Page {
 
     if (supportComposerSupported()) {
       const composerOpen = supportComposerOpenFor('new-ticket');
+      const canSubmit = !this.saving && this.subject.trim() !== '' && this.categoryId !== '';
 
       items.add(
         'message',
         <div className="Form-group">
-          <label>{app.translator.trans('linkrobins-support.forum.compose.message_label')}</label>
+          <label>{messageLabel}</label>
           <div className="LinkRobinsSupport-composePreview">
             {supportComposerPreview({
               composing: composerOpen,
-              placeholder: app.translator.trans('linkrobins-support.forum.compose.message_placeholder_click'),
+              placeholder: app.translator.trans(
+                requiresMessage
+                  ? 'linkrobins-support.forum.compose.message_placeholder_click'
+                  : 'linkrobins-support.forum.compose.message_placeholder_click_optional'
+              ),
               onclick: () => this._openComposeComposer(),
             })}
           </div>
@@ -205,99 +215,94 @@ export default class SupportComposePage extends Page {
         50
       );
 
-      return items;
+      if (!requiresMessage) {
+        items.add('actions', <div className="LinkRobinsSupport-form-actions">{this._renderSubmitButton(!canSubmit)}</div>, -100);
+      }
+    } else {
+      const bodyReady = !requiresMessage || this.body.trim() !== '';
+      const canSaveFallback = !this.saving && this.subject.trim() !== '' && bodyReady && this.categoryId !== '';
+
+      items.add(
+        'message',
+        <div className="Form-group">
+          <label>{messageLabel}</label>
+          <textarea
+            className="FormControl LinkRobinsSupport-body"
+            rows={10}
+            value={this.body}
+            disabled={this.saving}
+            placeholder={extractText(
+              app.translator.trans(
+                requiresMessage ? 'linkrobins-support.forum.compose.body_placeholder' : 'linkrobins-support.forum.compose.body_placeholder_optional'
+              )
+            )}
+            oninput={(e: any) => {
+              this.body = e.target.value;
+            }}
+            onkeydown={(e: any) => {
+              const isSubmit = (e.key === 'Enter' || e.keyCode === 13) && (e.ctrlKey || e.metaKey);
+              if (isSubmit && canSaveFallback) {
+                e.preventDefault();
+                this._submit();
+              }
+            }}
+          />
+          {this.uploadError && <div className="Alert Alert--danger LinkRobinsSupport-uploadAlert">{this.uploadError}</div>}
+          {this.uploadingCount > 0 && (
+            <div className="LinkRobinsSupport-uploadStatus">
+              {this.uploadingCount === 1
+                ? app.translator.trans('linkrobins-support.forum.common.uploading_one')
+                : app.translator.trans('linkrobins-support.forum.common.uploading_many', { count: this.uploadingCount })}
+            </div>
+          )}
+        </div>,
+        50
+      );
+
+      items.add(
+        'actions',
+        <div className="LinkRobinsSupport-form-actions">
+          {app.forum && app.forum.attribute('fof-upload.canUpload') && (
+            <span className="LinkRobinsSupport-attachBtnWrap">
+              <Button
+                className="Button Button--default LinkRobinsSupport-attachBtn"
+                disabled={this.saving || this.uploadingCount > 0}
+                onclick={() => {
+                  if (this._composeFileInput) this._composeFileInput.click();
+                }}
+                icon="fas fa-paperclip"
+              >
+                {app.translator.trans('linkrobins-support.forum.action.attach_files')}
+              </Button>
+              <input
+                type="file"
+                multiple
+                style={{ display: 'none' }}
+                disabled={this.saving || this.uploadingCount > 0}
+                oncreate={(vnode: any) => {
+                  this._composeFileInput = vnode.dom;
+                }}
+                onremove={() => {
+                  this._composeFileInput = null;
+                }}
+                onchange={(e: any) => {
+                  const files = e.target.files;
+                  if (files && files.length) {
+                    this._uploadFiles(files);
+                  }
+                  try {
+                    e.target.value = '';
+                  } catch (err) {}
+                }}
+              />
+            </span>
+          )}
+          {this._renderSubmitButton(!canSaveFallback)}
+        </div>,
+        -100
+      );
     }
 
-    const canSaveFallback = !this.saving && this.subject.trim() !== '' && this.body.trim() !== '' && this.categoryId !== '';
-
-    items.add(
-      'message',
-      <div className="Form-group">
-        <label>{app.translator.trans('linkrobins-support.forum.compose.message_label')}</label>
-        <textarea
-          className="FormControl LinkRobinsSupport-body"
-          rows={10}
-          value={this.body}
-          disabled={this.saving}
-          placeholder={extractText(app.translator.trans('linkrobins-support.forum.compose.body_placeholder'))}
-          oninput={(e: any) => {
-            this.body = e.target.value;
-          }}
-          onkeydown={(e: any) => {
-            const isSubmit = (e.key === 'Enter' || e.keyCode === 13) && (e.ctrlKey || e.metaKey);
-            if (isSubmit && canSaveFallback) {
-              e.preventDefault();
-              this._submit();
-            }
-          }}
-        />
-        {this.uploadError && <div className="Alert Alert--danger LinkRobinsSupport-uploadAlert">{this.uploadError}</div>}
-        {this.uploadingCount > 0 && (
-          <div className="LinkRobinsSupport-uploadStatus">
-            {this.uploadingCount === 1
-              ? app.translator.trans('linkrobins-support.forum.common.uploading_one')
-              : app.translator.trans('linkrobins-support.forum.common.uploading_many', { count: this.uploadingCount })}
-          </div>
-        )}
-      </div>,
-      50
-    );
-
-    items.add(
-      'actions',
-      <div className="LinkRobinsSupport-form-actions">
-        {app.forum && app.forum.attribute('fof-upload.canUpload') && (
-          <span className="LinkRobinsSupport-attachBtnWrap">
-            <Button
-              className="Button Button--default LinkRobinsSupport-attachBtn"
-              disabled={this.saving || this.uploadingCount > 0}
-              onclick={() => {
-                if (this._composeFileInput) this._composeFileInput.click();
-              }}
-              icon="fas fa-paperclip"
-            >
-              {app.translator.trans('linkrobins-support.forum.action.attach_files')}
-            </Button>
-            <input
-              type="file"
-              multiple
-              style={{ display: 'none' }}
-              disabled={this.saving || this.uploadingCount > 0}
-              oncreate={(vnode: any) => {
-                this._composeFileInput = vnode.dom;
-              }}
-              onremove={() => {
-                this._composeFileInput = null;
-              }}
-              onchange={(e: any) => {
-                const files = e.target.files;
-                if (files && files.length) {
-                  this._uploadFiles(files);
-                }
-                try {
-                  e.target.value = '';
-                } catch (err) {}
-              }}
-            />
-          </span>
-        )}
-        <Button
-          className="Button Button--primary"
-          disabled={!canSaveFallback}
-          loading={this.saving}
-          onclick={() => {
-            this._submit();
-          }}
-        >
-          {this.saving
-            ? app.translator.trans('linkrobins-support.forum.compose.submitting')
-            : app.translator.trans('linkrobins-support.forum.compose.submit')}
-        </Button>
-      </div>,
-      -100
-    );
-
-    const cat = this._chosenCategory();
     if (cat) {
       const driver = ticketTypes.forCategory(cat);
       if (driver && driver.fields) {
@@ -306,6 +311,23 @@ export default class SupportComposePage extends Page {
     }
 
     return items;
+  }
+
+  _renderSubmitButton(disabled: boolean) {
+    return (
+      <Button
+        className="Button Button--primary"
+        disabled={disabled}
+        loading={this.saving}
+        onclick={() => {
+          this._submit();
+        }}
+      >
+        {this.saving
+          ? app.translator.trans('linkrobins-support.forum.compose.submitting')
+          : app.translator.trans('linkrobins-support.forum.compose.submit')}
+      </Button>
+    );
   }
 
   _renderComposeHeader() {
@@ -345,10 +367,15 @@ export default class SupportComposePage extends Page {
   // ticket" action creates the ticket (subject lives on the page).
   _openComposeComposer() {
     const cat = this._chosenCategory();
+    const requiresMessage = this._requiresMessage(cat);
     openSupportComposer({
       supportContext: 'new-ticket',
       className: 'LinkRobinsSupport-ticketComposer',
-      placeholder: extractText(app.translator.trans('linkrobins-support.forum.compose.body_placeholder')),
+      placeholder: extractText(
+        app.translator.trans(
+          requiresMessage ? 'linkrobins-support.forum.compose.body_placeholder' : 'linkrobins-support.forum.compose.body_placeholder_optional'
+        )
+      ),
       submitLabel: extractText(app.translator.trans('linkrobins-support.forum.compose.submit')),
       confirmExit: extractText(app.translator.trans('linkrobins-support.forum.compose.discard_confirm')),
       originalContent: this.body || '',
@@ -357,7 +384,7 @@ export default class SupportComposePage extends Page {
           name: 'title',
           content: (
             <h3 className="LinkRobinsSupport-composerTitle">
-              <Icon name={(cat && cat.icon()) || 'fas fa-life-ring'} />{' '}
+              <Icon name={(cat && cat.icon()) || 'fas fa-life-ring'} />
               {this.subject || app.translator.trans('linkrobins-support.forum.compose.title')}
               {cat && cat.name() && <span className="LinkRobinsSupport-composerTitle-cat">{' · ' + cat.name()}</span>}
             </h3>
@@ -466,12 +493,47 @@ export default class SupportComposePage extends Page {
     return app.translator.trans('linkrobins-support.forum.errors.submit_ticket');
   }
 
+  _requiresMessage(category: any): boolean {
+    if (category) {
+      const driver = ticketTypes.forCategory(category);
+      if (driver && typeof driver.requiresMessage === 'boolean') {
+        return driver.requiresMessage;
+      }
+      if (typeof category.requiresMessage === 'function') {
+        const val = category.requiresMessage();
+        if (typeof val === 'boolean') return val;
+      }
+    }
+    return true;
+  }
+
+  _activeComposeComposerBody(): any {
+    try {
+      const body = app.composer && (app.composer.body as any);
+      if (body && body.attrs && body.attrs.supportContext === 'new-ticket') {
+        return body;
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  _currentBodyText(content?: string): string {
+    if (typeof content === 'string') return content;
+    try {
+      const activeBody = this._activeComposeComposerBody();
+      if (activeBody && app.composer && app.composer.fields && typeof app.composer.fields.content === 'function') {
+        return String(app.composer.fields.content() || '');
+      }
+    } catch (e) {}
+    return this.body || '';
+  }
+
   /**
    * Builds the payload dictionary sent to createTicket(). Extensions can extend
    * this method with extend() to attach custom attributes or relationships.
    */
   submitData(content?: string): Record<string, any> {
-    const bodyText = typeof content === 'string' ? content : this.body;
+    const bodyText = this._currentBodyText(content);
     const category = this._chosenCategory();
 
     const data: Record<string, any> = {
@@ -491,16 +553,18 @@ export default class SupportComposePage extends Page {
   }
 
   // Create the ticket. Called from the docked composer with (content, body),
-  // or from the fallback page button with no args (it reads this.body).
+  // or from the page/fallback button with no args (it reads active composer or this.body).
   _submit(content?: string, body?: any) {
-    const bodyText = typeof content === 'string' ? content : this.body;
+    const bodyText = this._currentBodyText(content);
     const category = this._chosenCategory();
+    const requiresMessage = this._requiresMessage(category);
+    const composerBody = body || this._activeComposeComposerBody();
 
     if (this.subject.trim() === '' || this.categoryId === '' || !category) {
       showError(app.translator.trans('linkrobins-support.forum.compose.subject_first'));
       return;
     }
-    if (!bodyText || bodyText.trim() === '') {
+    if (requiresMessage && (!bodyText || bodyText.trim() === '')) {
       showError(app.translator.trans('linkrobins-support.forum.errors.empty_body'));
       return;
     }
@@ -520,14 +584,14 @@ export default class SupportComposePage extends Page {
 
     this.saving = true;
     this.error = null;
-    if (body) body.loading = true;
+    if (composerBody) composerBody.loading = true;
     m.redraw();
 
     createTicket(data)
       .then((ticket: any) => {
         this.saving = false;
         this.body = '';
-        if (body && body.composer) body.composer.hide();
+        if (composerBody && composerBody.composer) composerBody.composer.hide();
         if (ticket && ticket.id()) {
           m.route.set(app.route('linkrobins-support.show', { id: ticket.id() }));
         } else {
@@ -536,7 +600,7 @@ export default class SupportComposePage extends Page {
       })
       .catch((err: any) => {
         this.saving = false;
-        if (body) body.loading = false;
+        if (composerBody) composerBody.loading = false;
         this.error = err;
         console.error('[linkrobins/support] submit failed:', err);
         m.redraw();

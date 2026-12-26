@@ -26,7 +26,7 @@ class TicketCountsTest extends TestCase
     {
         parent::setUp();
 
-        $this->extension('linkrobins-support');
+        $this->extension('kbexit-support');
 
         $earlier = Carbon::now()->subHour();
         $now = Carbon::now()->subMinute();
@@ -96,5 +96,30 @@ class TicketCountsTest extends TestCase
     public function a_member_gets_only_their_unread_count(): void
     {
         $this->assertEquals(['mine_unread' => 1], $this->countsAs(2));
+    }
+
+    #[Test]
+    public function guests_get_no_counts(): void
+    {
+        $response = $this->send($this->request('GET', '/api/linkrobins-support-counts'));
+
+        $this->assertEquals(401, $response->getStatusCode());
+        $this->assertStringNotContainsString('mine_unread', (string) $response->getBody());
+    }
+
+    #[Test]
+    public function the_category_ticket_count_is_for_staff_only(): void
+    {
+        $count = function (?int $actor): bool {
+            $options = $actor ? ['authenticatedAs' => $actor] : [];
+            $response = $this->send($this->request('GET', '/api/linkrobins-support-categories', $options));
+            $this->assertEquals(200, $response->getStatusCode(), (string) $response->getBody());
+
+            return array_key_exists('ticketCount', json_decode((string) $response->getBody(), true)['data'][0]['attributes']);
+        };
+
+        $this->assertFalse($count(null));
+        $this->assertFalse($count(2));
+        $this->assertTrue($count(3));
     }
 }

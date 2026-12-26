@@ -10,6 +10,7 @@
 namespace LinkRobins\Support\Tests\integration\api;
 
 use Carbon\Carbon;
+use Flarum\Locale\TranslatorInterface;
 use Flarum\Testing\integration\RetrievesAuthorizedUsers;
 use Flarum\Testing\integration\TestCase;
 use Flarum\User\User;
@@ -30,7 +31,7 @@ class TicketTypeDriverTest extends TestCase
     {
         parent::setUp();
 
-        $this->extension('linkrobins-support');
+        $this->extension('kbexit-support');
 
         $this->extend(
             (new TicketTypeExtend())
@@ -323,8 +324,9 @@ class TicketTypeDriverTest extends TestCase
         );
 
         $this->assertEquals(403, $createResponse->getStatusCode());
+        $translator = $this->app()->getContainer()->make(TranslatorInterface::class);
         $this->assertStringContainsString(
-            'category_not_permitted',
+            $translator->trans('linkrobins-support.api.category_not_permitted'),
             (string) $createResponse->getBody()
         );
     }
@@ -358,8 +360,9 @@ class TicketTypeDriverTest extends TestCase
         );
 
         $this->assertEquals(403, $forbiddenResponse->getStatusCode());
+        $translator = $this->app()->getContainer()->make(TranslatorInterface::class);
         $this->assertStringContainsString(
-            'category_not_permitted',
+            $translator->trans('linkrobins-support.api.category_not_permitted'),
             (string) $forbiddenResponse->getBody()
         );
 
@@ -555,6 +558,35 @@ class TicketTypeDriverTest extends TestCase
     }
 
     #[Test]
+    public function clearing_decision_to_null_does_not_fail_decision_listener(): void
+    {
+        CustomTestTicketType::resetState();
+
+        $ticketId = $this->insertTicket(3, 'accepted');
+        $response = $this->patchTicket($ticketId, ['decision' => null]);
+
+        $this->assertEquals(200, $response->getStatusCode(), (string) $response->getBody());
+        $this->assertNull($this->database()->table('linkrobins_support_tickets')->where('id', $ticketId)->value('decision'));
+        $this->assertNull(CustomTestTicketType::$decidedTo);
+    }
+
+    #[Test]
+    public function driver_exception_in_on_decided_hook_does_not_break_request(): void
+    {
+        CustomTestTicketType::resetState();
+        CustomTestTicketType::$throwOnDecided = true;
+
+        $ticketId = $this->insertTicket(3, 'pending');
+        $response = $this->patchTicket($ticketId, ['decision' => 'accepted']);
+
+        $this->assertEquals(200, $response->getStatusCode(), (string) $response->getBody());
+        $this->assertEquals(
+            'accepted',
+            $this->database()->table('linkrobins_support_tickets')->where('id', $ticketId)->value('decision')
+        );
+    }
+
+    #[Test]
     public function guests_cannot_create_tickets_in_any_category(): void
     {
         $response = $this->send(
@@ -721,6 +753,84 @@ class TicketTypeDriverTest extends TestCase
     }
 
     #[Test]
+    public function requires_message_is_serialized_and_controls_optional_first_post(): void
+    {
+        CustomTestTicketType::resetState();
+
+        // Standard category defaults to requiresMessage = true and still rejects empty firstPost.
+        $standardCat = json_decode((string) $this->send($this->request('GET', '/api/linkrobins-support-categories/1', ['authenticatedAs' => 2]))->getBody(), true);
+        $this->assertTrue($standardCat['data']['attributes']['requiresMessage']);
+
+        $rejected = $this->send(
+            $this->request('POST', '/api/linkrobins-support-tickets', [
+                'authenticatedAs' => 2,
+                'json' => $this->ticketBody(['subject' => 'Needs message'], categoryId: 1),
+            ])
+        );
+        $this->assertEquals(400, $rejected->getStatusCode(), (string) $rejected->getBody());
+
+        // Custom type with requiresMessage = false exposes false and allows creating without firstPost.
+        CustomTestTicketType::$requiresMessage = false;
+        $customCat = json_decode((string) $this->send($this->request('GET', '/api/linkrobins-support-categories/3', ['authenticatedAs' => 2]))->getBody(), true);
+        $this->assertFalse($customCat['data']['attributes']['requiresMessage']);
+
+        $created = $this->send(
+            $this->request('POST', '/api/linkrobins-support-tickets', [
+                'authenticatedAs' => 2,
+                'json' => $this->ticketBody(['subject' => 'Form-only ticket', 'firstPost' => '   '], categoryId: 3),
+            ])
+        );
+        $this->assertEquals(201, $created->getStatusCode(), (string) $created->getBody());
+        $createdBody = json_decode((string) $created->getBody(), true);
+        $ticketId = (int) $createdBody['data']['id'];
+
+        $this->assertTrue(CustomTestTicketType::$onCreatingCalled);
+        $this->assertTrue(CustomTestTicketType::$onCreatedCalled);
+        $this->assertSame(0, $createdBody['data']['attributes']['replyCount']);
+        $this->assertEquals(0, $this->database()->table('linkrobins_support_replies')->where('ticket_id', $ticketId)->count());
+
+        // A follow-up reply on a body-less ticket must still fire ReplyCreated (not be treated as opening message).
+        $replyCreatedCount = 0;
+        $events = $this->app()->getContainer()->make(\Illuminate\Contracts\Events\Dispatcher::class);
+        $events->listen(\LinkRobins\Support\Event\ReplyCreated::class, function () use (&$replyCreatedCount) {
+            $replyCreatedCount++;
+        });
+
+        $followUp = $this->send(
+            $this->request('POST', '/api/linkrobins-support-replies', [
+                'authenticatedAs' => 3,
+                'json' => [
+                    'data' => [
+                        'attributes' => ['content' => 'Staff initial review'],
+                        'relationships' => [
+                            'ticket' => ['data' => ['type' => 'linkrobins-support-tickets', 'id' => (string) $ticketId]],
+                        ],
+                    ],
+                ],
+            ])
+        );
+        $this->assertEquals(201, $followUp->getStatusCode(), (string) $followUp->getBody());
+        $this->assertSame(1, $replyCreatedCount);
+    }
+
+    #[Test]
+    public function optional_message_ticket_still_saves_first_post_when_provided(): void
+    {
+        CustomTestTicketType::resetState();
+        CustomTestTicketType::$requiresMessage = false;
+
+        $withOptional = $this->send(
+            $this->request('POST', '/api/linkrobins-support-tickets', [
+                'authenticatedAs' => 2,
+                'json' => $this->ticketBody(['subject' => 'With note', 'firstPost' => 'Optional attachment'], categoryId: 3),
+            ])
+        );
+        $this->assertEquals(201, $withOptional->getStatusCode(), (string) $withOptional->getBody());
+        $optionalId = (int) json_decode((string) $withOptional->getBody(), true)['data']['id'];
+        $this->assertEquals(1, $this->database()->table('linkrobins_support_replies')->where('ticket_id', $optionalId)->count());
+    }
+
+    #[Test]
     public function ticket_type_manager_lists_appeal_like_types(): void
     {
         /** @var TicketTypeManager $manager */
@@ -737,10 +847,12 @@ class CustomTestTicketType extends AbstractTicketType
     public static bool $onCreatedCalled = false;
     public static ?string $decidedTo = null;
     public static bool $allowCreate = true;
+    public static bool $requiresMessage = true;
     public static bool $rateLimitExceeded = false;
     public static ?string $statusChangedTo = null;
     public static ?string $statusChangedFrom = null;
     public static bool $throwOnStatusChange = false;
+    public static bool $throwOnDecided = false;
 
     public static function resetState(): void
     {
@@ -748,10 +860,12 @@ class CustomTestTicketType extends AbstractTicketType
         self::$onCreatedCalled = false;
         self::$decidedTo = null;
         self::$allowCreate = true;
+        self::$requiresMessage = true;
         self::$rateLimitExceeded = false;
         self::$statusChangedTo = null;
         self::$statusChangedFrom = null;
         self::$throwOnStatusChange = false;
+        self::$throwOnDecided = false;
     }
 
     public function id(): string
@@ -767,6 +881,11 @@ class CustomTestTicketType extends AbstractTicketType
     public function canCreate(User $actor, SupportCategory $category): bool
     {
         return self::$allowCreate;
+    }
+
+    public function requiresMessage(): bool
+    {
+        return self::$requiresMessage;
     }
 
     public function checkRateLimit(User $actor, SupportCategory $category, RateLimiter $limiter): ?array
@@ -809,6 +928,10 @@ class CustomTestTicketType extends AbstractTicketType
 
     public function onDecided(SupportTicket $ticket, string $newDecision, ?string $oldDecision, ?User $actor): void
     {
+        if (self::$throwOnDecided) {
+            throw new \RuntimeException('Simulated third-party onDecided hook failure');
+        }
+
         self::$decidedTo = $newDecision;
     }
 

@@ -4,7 +4,7 @@ use Flarum\Database\Migration;
 use Illuminate\Database\Schema\Blueprint;
 
 // createTableIfNotExists keeps the rollback as dropIfExists (idempotent).
-return Migration::createTableIfNotExists('linkrobins_support_replies', function (Blueprint $table) {
+return \LinkRobins\Support\Database\AdoptOldInstall::guard(__FILE__, Migration::createTableIfNotExists('linkrobins_support_replies', function (Blueprint $table) {
     $table->increments('id');
     $table->integer('ticket_id')->unsigned();
     $table->integer('user_id')->unsigned()->nullable();
@@ -26,4 +26,4 @@ return Migration::createTableIfNotExists('linkrobins_support_replies', function 
     $table->foreign('user_id')
         ->references('id')->on('users')
         ->nullOnDelete();
-});
+}));

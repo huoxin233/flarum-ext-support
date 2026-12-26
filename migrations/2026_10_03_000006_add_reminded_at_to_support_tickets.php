@@ -6,7 +6,7 @@ use Illuminate\Database\Schema\Builder;
 // When the owner was last reminded that a ticket is waiting on them. One
 // reminder per wait: a ticket is reminded again only after its status has
 // changed since (status_changed_at is later than this).
-return [
+return \LinkRobins\Support\Database\AdoptOldInstall::guard(__FILE__, [
     'up' => function (Builder $schema) {
         if ($schema->hasColumn('linkrobins_support_tickets', 'reminded_at')) {
             return;
@@ -24,4 +24,4 @@ return [
             $table->dropColumn('reminded_at');
         });
     },
-];
+]);

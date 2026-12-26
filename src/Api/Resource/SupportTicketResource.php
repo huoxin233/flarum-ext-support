@@ -13,12 +13,16 @@ use Illuminate\Contracts\Bus\Dispatcher;
 use Flarum\User\User;
 use Illuminate\Database\Eloquent\Builder;
 use LinkRobins\Support\Access\SupportAbilities;
+use LinkRobins\Support\Event\TicketChanged;
 use LinkRobins\Support\Job\NotifyAssigned;
 use LinkRobins\Support\Job\NotifyStatusChanged;
 use LinkRobins\Support\RateLimiter;
 use LinkRobins\Support\SupportCategory;
+use LinkRobins\Support\SupportServiceProvider;
 use LinkRobins\Support\SupportTicket;
+use LinkRobins\Support\Throttler\TicketCreationThrottler;
 use LinkRobins\Support\UserState;
+use Psr\Log\LoggerInterface;
 use Tobyz\JsonApiServer\Context;
 use Tobyz\JsonApiServer\Exception\BadRequestException;
 use Tobyz\JsonApiServer\Exception\ForbiddenException;
@@ -37,8 +41,10 @@ class SupportTicketResource extends AbstractDatabaseResource
 
     public function __construct(
         protected RateLimiter $rateLimiter,
+        protected TicketCreationThrottler $throttler,
         protected TranslatorInterface $translator,
         protected Dispatcher $bus,
+        protected LoggerInterface $log,
     ) {
     }
 
@@ -150,13 +156,13 @@ class SupportTicketResource extends AbstractDatabaseResource
             // Write-only virtual field carrying the ticket's opening message.
             // It maps to no column; create() consumes the raw value from the
             // request body and posts it as the first reply inside the same
-            // transaction (see create()), so a ticket can never be saved
-            // without its body. Mirrors how core's DiscussionResource accepts
-            // `content` for the first post. requiredOnCreate guarantees the
-            // attribute is present; the reply resource enforces non-empty.
+            // transaction when required by the ticket type or provided
+            // optionally (see create()). Mirrors how core's DiscussionResource
+            // accepts `content` for the first post.
             Schema\Str::make('firstPost')
                 ->writableOnCreate()
-                ->requiredOnCreate()
+                ->nullable()
+                ->maxLength(63000)
                 ->visible(false)
                 ->set(fn () => null),
 
@@ -171,7 +177,7 @@ class SupportTicketResource extends AbstractDatabaseResource
                     }
                     $actor = $context->getActor();
                     if (SupportAbilities::isStaff($actor)) {
-                        $ticket->status = $value;
+                        $ticket->changeStatus($value, $actor);
                         return;
                     }
                     // Non-staff: the owner of a non-appeal ticket may make two
@@ -184,12 +190,12 @@ class SupportTicketResource extends AbstractDatabaseResource
                         $this->ownerMayReopen($ticket, $actor)
                         && $value === SupportTicket::STATUS_OPEN
                     ) {
-                        $ticket->status = $value;
+                        $ticket->changeStatus($value, $actor);
                     } elseif (
                         $this->ownerMayConfirmSolved($ticket, $actor)
                         && $value === SupportTicket::STATUS_CLOSED
                     ) {
-                        $ticket->status = $value;
+                        $ticket->changeStatus($value, $actor);
                     }
                 }),
 
@@ -221,7 +227,7 @@ class SupportTicketResource extends AbstractDatabaseResource
                     if (! $isStaff) {
                         return;
                     }
-                    $ticket->decision = $value;
+                    $ticket->changeDecision($value, $actor);
                 }),
 
             Schema\DateTime::make('createdAt')
@@ -375,7 +381,7 @@ class SupportTicketResource extends AbstractDatabaseResource
                         return;
                     }
                     if ($value === null) {
-                        $ticket->assigned_staff_id = null;
+                        $ticket->assignTo(null, $actor);
                         return;
                     }
                     $targetId = null;
@@ -396,7 +402,7 @@ class SupportTicketResource extends AbstractDatabaseResource
                     if (! $target || ! SupportAbilities::isStaff($target)) {
                         throw new BadRequestException($this->translator->trans('linkrobins-support.api.assign_staff_only'));
                     }
-                    $ticket->assigned_staff_id = $targetId;
+                    $ticket->assignTo($target, $actor);
                 }),
 
             Schema\Relationship\ToOne::make('category')
@@ -508,6 +514,11 @@ class SupportTicketResource extends AbstractDatabaseResource
             );
         }
 
+        $firstPost = data_get($body, 'data.attributes.firstPost');
+        if ($category->ticketType()->requiresMessage() && (! is_string($firstPost) || trim($firstPost) === '')) {
+            throw new BadRequestException($this->translator->trans('linkrobins-support.api.reply_content_required'));
+        }
+
         // Auto-assign, when the category routes to someone. effective...()
         // returns null if that user is no longer staff, which leaves the
         // ticket unassigned -- and SupportNotifier then notifies the whole
@@ -553,21 +564,24 @@ class SupportTicketResource extends AbstractDatabaseResource
         $actor = $context->getActor();
 
         if ($actor->isGuest() || empty($model->category_id)) {
-            return parent::create($model, $context);
+            $ticket = parent::create($model, $context);
+            $this->recordPostCreateSideEffects($actor, $context, clearCache: ! $actor->isGuest());
+
+            return $ticket;
         }
 
-        return SupportTicket::query()->getConnection()->transaction(function () use ($model, $context, $actor) {
+        $ticket = SupportTicket::query()->getConnection()->transaction(function () use ($model, $context, $actor) {
             // Lock this user's row for the duration of the insert so their
             // concurrent creates serialize (a no-op on SQLite, which already
-            // serializes writes). The re-check below then sees a consistent,
-            // committed count.
+            // serializes writes). The re-check below bypasses the cache so it
+            // always sees the committed count.
             User::query()->whereKey($actor->id)->lockForUpdate()->first();
 
             $category = $model->relationLoaded('category') && $model->category
                 ? $model->category
                 : SupportCategory::query()->find((int) $model->category_id);
             if ($category) {
-                $rate = $this->rateLimiter->check($actor, $category);
+                $rate = $this->rateLimiter->check($actor, $category, fresh: true);
                 if (! $rate['ok']) {
                     throw new ForbiddenException($this->rateLimiter->describe($rate));
                 }
@@ -576,12 +590,14 @@ class SupportTicketResource extends AbstractDatabaseResource
             $ticket = parent::create($model, $context);
 
             // Post the opening message as the ticket's first reply, atomically
-            // with the insert above. This used to be a second client request
-            // (save ticket, then POST reply): if that second request failed,
-            // the forum was left with a subject-only ticket the owner couldn't
-            // fix. Creating it here, in the same transaction, means a failed
-            // body rolls the whole thing back -- no body-less tickets.
-            $this->createFirstReply($ticket, $context);
+            // with the insert above, when the ticket type requires one or when
+            // the user optionally supplied one. A failure here rolls the whole
+            // ticket insert back.
+            $firstPost = data_get($context->body(), 'data.attributes.firstPost');
+            $hasFirstPost = is_string($firstPost) && trim($firstPost) !== '';
+            if (! $category || $category->ticketType()->requiresMessage() || $hasFirstPost) {
+                $this->createFirstReply($ticket, $context);
+            }
 
             $rawBody = (array) $context->request->getParsedBody();
             $data = (array) ($rawBody['data'] ?? []);
@@ -591,6 +607,37 @@ class SupportTicketResource extends AbstractDatabaseResource
 
             return $ticket;
         });
+
+        // Clear the cached quota counts and start the anti-flood cooldown only
+        // after the transaction has committed and the ticket is persisted.
+        $this->recordPostCreateSideEffects($actor, $context, clearCache: true);
+
+        return $ticket;
+    }
+
+    protected function recordPostCreateSideEffects(User $actor, Context $context, bool $clearCache): void
+    {
+        if ($clearCache) {
+            try {
+                $this->rateLimiter->clearUserQuotaCache($actor);
+            } catch (\Throwable $e) {
+                $this->log->warning('[linkrobins/support] failed to clear quota cache after ticket create', [
+                    'user_id' => $actor->id,
+                    'exception' => $e,
+                ]);
+            }
+        }
+
+        if ($context instanceof FlarumContext) {
+            try {
+                $this->throttler->recordHit($actor);
+            } catch (\Throwable $e) {
+                $this->log->warning('[linkrobins/support] failed to record throttle hit after ticket create', [
+                    'user_id' => $actor->id,
+                    'exception' => $e,
+                ]);
+            }
+        }
     }
 
     /**
@@ -606,11 +653,17 @@ class SupportTicketResource extends AbstractDatabaseResource
     {
         $content = data_get($context->body(), 'data.attributes.firstPost');
 
-        $context->api
+        $api = $context->api
             ->forResource(SupportReplyResource::class)
-            ->forEndpoint('create')
-            ->withRequest($context->request)
-            ->process([
+            ->forEndpoint('create');
+
+        if ($context instanceof FlarumContext) {
+            $api = $api->withRequest(
+                $context->request->withAttribute('linkrobinsSupportOpeningTicketId', (int) $ticket->id)
+            );
+        }
+
+        $api->process([
                 'data' => [
                     'attributes' => [
                         'content' => $content,
@@ -658,11 +711,6 @@ class SupportTicketResource extends AbstractDatabaseResource
                 throw new BadRequestException($this->translator->trans('linkrobins-support.api.decision_not_allowed'));
             }
         }
-
-        // Credit status and assignment changes in the ticket timeline to the
-        // person making this request (see SupportEvent::recordChanges).
-        $model->eventActor = $actor->isGuest() ? null : $actor;
-        $model->eventActorId = $actor->isGuest() ? null : (int) $actor->id;
 
         $this->before[(int) $model->id] = [
             'status' => $model->getOriginal('status'),
@@ -718,6 +766,32 @@ class SupportTicketResource extends AbstractDatabaseResource
         }
 
         return $model;
+    }
+
+    public function updated(object $model, Context $context): ?object
+    {
+        /** @var SupportTicket $model */
+        if ($model->wasChanged()) {
+            $actor = $context->getActor();
+            $model->raise(new TicketChanged($model, $actor->isGuest() ? null : $actor));
+        }
+
+        return $model;
+    }
+
+    /**
+     * Dispatch raised domain events after commit with per-listener isolation so a
+     * failing listener never causes the API request to return 500 after saving.
+     */
+    public function dispatchEventsFor(mixed $entity, ?User $actor = null): void
+    {
+        if (! method_exists($entity, 'releaseEvents')) {
+            return;
+        }
+
+        foreach ($entity->releaseEvents() as $event) {
+            SupportServiceProvider::dispatchAfterCommit($this->events, $event, $this->log);
+        }
     }
 
     /**

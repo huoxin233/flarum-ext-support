@@ -13,7 +13,7 @@ use Illuminate\Database\Schema\Builder;
 // Existing rows are backfilled: a move to in progress that landed within two
 // seconds of a public reply by the same person on the same ticket was made by
 // that reply, and the forum's own resolved-to-closed rows have no actor.
-return [
+return \LinkRobins\Support\Database\AdoptOldInstall::guard(__FILE__, [
     'up' => function (Builder $schema) {
         if (! $schema->hasColumn('linkrobins_support_events', 'is_automatic')) {
             $schema->table('linkrobins_support_events', function (Blueprint $table) {
@@ -63,4 +63,4 @@ return [
             $table->dropColumn('is_automatic');
         });
     },
-];
+]);

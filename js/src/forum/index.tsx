@@ -6,17 +6,36 @@ import LinkButton from 'flarum/common/components/LinkButton';
 import Button from 'flarum/common/components/Button';
 
 import { installSupportNotificationGrouping } from './components/notifications';
+import { installComposerControls } from './utils/composer';
 import { installRealtime } from './utils/live';
 import { showNavInSidebar, showNavInAccountMenu, readForumAttribute, showError } from './utils/helpers';
 import { clearTargetOnModalClose } from './utils/guestAction';
 import { ticketTypes } from '../common/ticketTypes';
+import supportChat from './supportChatSurface';
+import SupportChatWidget from './components/SupportChatWidget';
 import addSupportSearch from './addSupportSearch';
 
 export { default as extend } from './extend';
 
+// Expose the registration hook before initializers run, in either extension load order.
+app.supportChat = supportChat;
+
 app.initializers.add('linkrobins-support', () => {
   app.support = { ticketTypes };
   addSupportSearch();
+  installComposerControls();
+
+  app.beforeMount(() => {
+    if (!readForumAttribute('supportChatEnabled') || (!app.session.user && !readForumAttribute('supportChatGuests'))) {
+      delete app.supportChat;
+      return;
+    }
+    if (document.getElementById('linkrobins-support-chat')) return;
+    const mount = document.createElement('div');
+    mount.id = 'linkrobins-support-chat';
+    document.body.appendChild(mount);
+    m.mount(mount, SupportChatWidget);
+  });
 
   // A guest sent to the log-in modal by a support action carries a target
   // through the post-login reload. Closing the modal without logging in
@@ -118,7 +137,7 @@ app.initializers.add('linkrobins-support', () => {
   });
 
   // Support stats for staff, in the account menu beside the Support link,
-  // opening a modal the way LR Birdseye's Analytics item does.
+  // opening a modal the way Birdseye's Analytics item does.
   extend('flarum/forum/components/SessionDropdown' as any, 'items', (items: any) => {
     if (!app.session || !app.session.user || !readForumAttribute('canHandleSupportTickets')) return;
     items.add(

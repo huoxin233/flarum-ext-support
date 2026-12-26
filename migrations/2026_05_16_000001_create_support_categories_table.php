@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 
 // Uses the createTableIfNotExists helper (rather than plain createTable) so the
 // rollback stays dropIfExists -- preserving the idempotency the raw form had.
-return Migration::createTableIfNotExists('linkrobins_support_categories', function (Blueprint $table) {
+return \LinkRobins\Support\Database\AdoptOldInstall::guard(__FILE__, Migration::createTableIfNotExists('linkrobins_support_categories', function (Blueprint $table) {
     $table->increments('id');
     $table->string('name');
     $table->string('slug')->unique();
@@ -20,4 +20,4 @@ return Migration::createTableIfNotExists('linkrobins_support_categories', functi
     $table->timestamps();
 
     $table->index('position');
-});
+}));

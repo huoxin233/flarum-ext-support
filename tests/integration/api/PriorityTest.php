@@ -31,7 +31,7 @@ class PriorityTest extends TestCase
     {
         parent::setUp();
 
-        $this->extension('linkrobins-support');
+        $this->extension('kbexit-support');
 
         $t = fn (int $id, int $hoursAgo) => [
             'id' => $id, 'category_id' => 1, 'user_id' => 2, 'subject' => "T$id", 'status' => 'open',
