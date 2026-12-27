@@ -1,0 +1,67 @@
+name: CI
+
+# Every pull request and main, on the Forge's CI (label ubuntu-latest, Cloudflare containers).
+# Renovate merges its minor and patch updates only when every job here is green (renovate.json).
+# Integration tests need a database and are not run here; run them on the bench before a release.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+# The CI containers run as root; Composer refuses to run scripts there unless told it may.
+env:
+  COMPOSER_ALLOW_SUPERUSER: '1'
+
+jobs:
+  frontend:
+    name: The JavaScript builds, is formatted, has sound types
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: js
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+          coverage: none
+      - name: Flarum's types (from the PHP packages)
+        working-directory: .
+        run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
+      - run: npm ci --no-audit --no-fund
+      - run: npm run format-check
+      - run: npm run check-typings
+      - run: npm run build
+
+  backend:
+    name: The PHP installs, parses and passes its unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+          coverage: none
+      - run: composer validate --no-check-publish
+      - run: composer install --no-interaction --no-progress --prefer-dist
+      - run: find . \( -path ./vendor -o -path ./js -o -path ./.git \) -prune -o -name '*.php' -print0 | xargs -0 -r -n1 php -l >/dev/null
+      - run: composer test:unit
