@@ -359,12 +359,10 @@ export class CategoryGambit extends KeyValueGambit {
     }
 
     return ((app.store.all('linkrobins-support-categories') || []) as any[])
-      .map(
-        (cat: any): GambitValueOption => ({
-          value: cat.slug(),
-          label: cat.name(),
-        })
-      )
+      .map((cat: any): GambitValueOption => ({
+        value: cat.slug(),
+        label: cat.name(),
+      }))
       .filter((opt) => !!opt.value);
   }
 }
