@@ -10,15 +10,15 @@
         "helpdesk",
         "appeals"
     ],
-    "homepage": "https://linkrobins.com/Karl/flarum-support",
+    "homepage": "https://linkrobins.com/KBExit/flarum-support",
     "support": {
-        "issues": "https://linkrobins.com/Karl/flarum-support/issues",
-        "source": "https://linkrobins.com/Karl/flarum-support"
+        "issues": "https://linkrobins.com/KBExit/flarum-support/issues",
+        "source": "https://linkrobins.com/KBExit/flarum-support"
     },
     "authors": [
         {
             "name": "Karl Bullock",
-            "homepage": "https://linkrobins.com/Karl/flarum-support"
+            "homepage": "https://linkrobins.com/KBExit/flarum-support"
         }
     ],
     "require": {
@@ -90,5 +90,9 @@
     },
     "replace": {
         "linkrobins/support": "*"
+    },
+    "dist": {
+        "type": "zip",
+        "url": "https://linkrobins.com/KBExit/flarum-support/archive/v2.1.1.zip"
     }
 }
