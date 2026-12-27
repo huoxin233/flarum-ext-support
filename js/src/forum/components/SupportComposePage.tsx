@@ -175,11 +175,17 @@ export default class SupportComposePage extends Page {
 
     items.add(
       'subject',
-      <div className="Form-group">
-        <label>{app.translator.trans('linkrobins-support.forum.compose.subject_label')}</label>
+      <div className="Form-group LinkRobinsSupport-subjectGroup">
+        <label className="visually-hidden" htmlFor="linkrobins-support-subject">
+          {app.translator.trans('linkrobins-support.forum.compose.subject_label')}
+        </label>
         <input
+          id="linkrobins-support-subject"
+          name="subject"
           type="text"
-          className="FormControl"
+          required
+          enterkeyhint="next"
+          className="FormControl LinkRobinsSupport-subjectInput"
           value={this.subject}
           disabled={this.saving}
           placeholder={extractText(app.translator.trans('linkrobins-support.forum.compose.subject_placeholder'))}
@@ -332,25 +338,27 @@ export default class SupportComposePage extends Page {
 
   _renderComposeHeader() {
     return (
-      <header className="LinkRobinsSupport-header">
-        {this.categories.length > 1 && (
-          <Button
-            className="Button Button--link LinkRobinsSupport-backBtn"
-            disabled={this.saving}
-            icon="fas fa-chevron-left"
-            onclick={() => {
-              this._backToCategories();
-            }}
-          >
-            {app.translator.trans('linkrobins-support.forum.compose.back_to_categories')}
-          </Button>
-        )}
-        <h1 className="LinkRobinsSupport-title">
+      <header className="LinkRobinsSupport-header LinkRobinsSupport-header--compose">
+        <h1 className="visually-hidden">
           {this._isAppealOnly()
             ? app.translator.trans('linkrobins-support.forum.compose.title_appeal')
             : app.translator.trans('linkrobins-support.forum.compose.title')}
         </h1>
-        {this._renderChosenCategory()}
+        <div className="LinkRobinsSupport-composeTop">
+          {this.categories.length > 1 && (
+            <Button
+              className="Button Button--link LinkRobinsSupport-backBtn"
+              disabled={this.saving}
+              icon="fas fa-chevron-left"
+              onclick={() => {
+                this._backToCategories();
+              }}
+            >
+              {app.translator.trans('linkrobins-support.forum.compose.back_to_categories')}
+            </Button>
+          )}
+          {this._renderChosenCategory()}
+        </div>
       </header>
     );
   }
