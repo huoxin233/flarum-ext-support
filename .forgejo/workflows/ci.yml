@@ -16,6 +16,10 @@ concurrency:
 permissions:
   contents: read
 
+# The CI containers run as root; Composer refuses to run scripts there unless told it may.
+env:
+  COMPOSER_ALLOW_SUPERUSER: '1'
+
 jobs:
   frontend:
     name: The JavaScript builds, is formatted, has sound types
