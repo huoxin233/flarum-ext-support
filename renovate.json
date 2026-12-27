@@ -1,15 +1,27 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
-  ],
+  "extends": ["config:recommended"],
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
   "packageRules": [
     {
       "description": "Flarum core and its extensions are followed by hand, to match the Flarum versions this extension supports",
-      "matchPackageNames": [
-        "flarum/**"
-      ],
+      "matchPackageNames": ["flarum/**"],
       "enabled": false
+    },
+    {
+      "description": "Flarum 2 itself requires Guzzle 7 and its promises 2: a newer major would make this extension uninstallable",
+      "matchPackageNames": ["guzzlehttp/**"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Minor and patch updates merge themselves once every CI job is green, and only then (Renovate merges, not Forgejo). Majors wait for Karl. Merging publishes nothing: a release tag does.",
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": false,
+      "addLabels": ["automerge"]
     }
   ]
 }
