@@ -6,6 +6,7 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -65,3 +66,22 @@ jobs:
       - run: composer install --no-interaction --no-progress --prefer-dist
       - run: find . \( -path ./vendor -o -path ./js -o -path ./.git \) -prune -o -name '*.php' -print0 | xargs -0 -r -n1 php -l >/dev/null
       - run: composer test:unit
+
+  dist:
+    name: The download address in composer.json names this repository (and, on a tag, that tag)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Packagist builds no download for our Forge, so composer.json declares it (bin/set-dist vX.Y.Z before tagging).
+      - run: |
+          url=$(python3 -c "import json; print(json.load(open('composer.json')).get('dist', {}).get('url', ''))")
+          echo "dist: ${url:-none}"
+          case "$url" in "https://linkrobins.com/${GITHUB_REPOSITORY}/archive/v"*.zip) ;; *) echo "::error::composer.json dist must be https://linkrobins.com/${GITHUB_REPOSITORY}/archive/vX.Y.Z.zip (run bin/set-dist)"; exit 1;; esac
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$url" != "https://linkrobins.com/${GITHUB_REPOSITORY}/archive/${GITHUB_REF_NAME}.zip" ]; then
+            echo "::error::This tag is ${GITHUB_REF_NAME}, but composer.json downloads ${url}: Composer and the Extension Manager would install the wrong version. Run bin/set-dist ${GITHUB_REF_NAME}, commit, and tag again."
+            exit 1
+          fi
+

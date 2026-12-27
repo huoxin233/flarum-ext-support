@@ -90,5 +90,9 @@
     },
     "replace": {
         "linkrobins/support": "*"
+    },
+    "dist": {
+        "type": "zip",
+        "url": "https://linkrobins.com/Karl/flarum-support/archive/v2.1.1.zip"
     }
 }

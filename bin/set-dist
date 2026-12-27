@@ -1,0 +1,17 @@
+#!/bin/sh
+# Points composer.json's download (dist) at the tag about to be released:  bin/set-dist v2.0.2
+# Packagist builds no download for our Forge, so Composer and Flarum's Extension Manager
+# use this address. Run it, commit, and tag that commit with the same version.
+set -e
+tag=${1:?usage: bin/set-dist vX.Y.Z}
+case $tag in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "not a version tag: $tag" >&2; exit 1;; esac
+cd "$(dirname "$0")/.."
+url=$(php -r '
+$f = "composer.json"; $d = json_decode(file_get_contents($f), false, 512, JSON_THROW_ON_ERROR);
+if (!preg_match("#^https://linkrobins\.com/([^/]+/[^/]+)$#", $d->homepage ?? "", $m)) { fwrite(STDERR, "no linkrobins.com homepage in composer.json\n"); exit(1); }
+$url = "https://linkrobins.com/$m[1]/archive/$argv[1].zip";
+$d->dist = (object) ["type" => "zip", "url" => $url];
+file_put_contents($f, json_encode($d, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
+echo $url;
+' "$tag")
+echo "dist -> $url"
