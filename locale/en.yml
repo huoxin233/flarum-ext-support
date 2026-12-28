@@ -392,7 +392,7 @@ linkrobins-support:
       message_label: 'Message'
       message_label_optional: 'Additional notes or screenshots (optional)'
       submitting: 'Submitting…'
-      subject_placeholder: 'Short summary of your issue'
+      subject_placeholder: 'Enter a ticket subject…'
       body_placeholder: 'Describe the issue in detail. Markdown is supported.'
       body_placeholder_optional: 'Optional notes or screenshots. Markdown is supported.'
       submit: 'Submit ticket'
