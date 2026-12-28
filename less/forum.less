@@ -767,6 +767,11 @@
     white-space: nowrap !important;
 }
 
+.LinkRobinsSupport-backBtn {
+    padding-left: 0;
+    align-self: flex-start;
+}
+
 .LinkRobinsSupport-header--compose {
     margin-bottom: 10px;
 }
@@ -817,7 +822,7 @@
 .FormControl.LinkRobinsSupport-subjectInput {
     background: transparent;
     border: 0;
-    border-bottom: 2px solid @control-bg;
+    border-bottom: 2px solid fade(@muted-color, 35%);
     border-radius: 0;
     box-shadow: none;
     font-size: ~'calc(1.5rem * var(--lr-text-scale, 1))';
