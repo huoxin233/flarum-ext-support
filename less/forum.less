@@ -812,6 +812,13 @@
 
 // --- Selected-category chip (new-ticket step 2) ----------------------
 
+// A breadcrumb on its own line above the title. `flex-start` keeps it at its
+// own width inside the stretch-aligned header column.
+.LinkRobinsSupport-backBtn {
+    padding-left: 0;
+    align-self: flex-start;
+}
+
 .LinkRobinsSupport-header--compose {
     margin-bottom: 10px;
 }
@@ -862,7 +869,7 @@
 .FormControl.LinkRobinsSupport-subjectInput {
     background: transparent;
     border: 0;
-    border-bottom: 2px solid var(--control-bg, rgba(0, 0, 0, 0.05));
+    border-bottom: 2px solid color-mix(in srgb, var(--muted-color, #888) 35%, transparent);
     border-radius: 0;
     box-shadow: none;
     font-size: calc(1.5rem * var(--lr-text-scale, 1));
