@@ -271,28 +271,7 @@ return [
                 }),
         ]),
 
-    // Navigation switches. Two of these default ON, which is the case the
-    // Serializing listener below exists for: a `false` arrives as '' and an
-    // empty stored value would otherwise fall back to the default, so the
-    // checkbox would spring back on while the forum treated it as off.
     (new Extend\Event())
-        ->listen(\Flarum\Settings\Event\Serializing::class, function (\Flarum\Settings\Event\Serializing $event) {
-            if (in_array($event->key, [
-                'linkrobins-support.chat_enabled',
-                'linkrobins-support.chat_guests',
-                'linkrobins-support.chat_disable_wiki',
-                'linkrobins-support.chat_us_only',
-                'linkrobins-support.chat_sensitive_payments',
-                'linkrobins-support.chat_sensitive_security',
-                'linkrobins-support.chat_sensitive_account',
-                'linkrobins-support.chat_ai',
-                'linkrobins-support.nav_in_sidebar',
-                'linkrobins-support.nav_in_account_menu',
-                'linkrobins-support.forum_nav_on_support_pages',
-            ], true)) {
-                $event->value = $event->value === '' || $event->value === '0' ? '0' : '1';
-            }
-        })
         // The admin page is told whether each provider has a key (and where it comes from) and what the chat's
         // AI still lacks, never the stored key itself: the raw values are removed from the payload.
         ->listen(\Flarum\Settings\Event\Deserializing::class, function (\Flarum\Settings\Event\Deserializing $event) {
@@ -318,29 +297,27 @@ return [
         ->listen(TicketDecided::class, NotifyTicketTypeDecision::class),
 
     (new Extend\Settings())
-        ->default('linkrobins-support.chat_enabled', '0')
-        ->default('linkrobins-support.chat_guests', '0')
-        ->default('linkrobins-support.chat_ai', '0')
+        ->default('linkrobins-support.chat_enabled', false)
+        ->default('linkrobins-support.chat_guests', false)
+        ->default('linkrobins-support.chat_ai', false)
         ->default('linkrobins-support.chat_provider', 'anthropic')
         ->default('linkrobins-support.chat_ai_budget_usd', '5.00')
         ->default('linkrobins-support.chat_ai_visitor_daily_usd', '0.25')
         ->default('linkrobins-support.chat_effort', '')
-        ->default('linkrobins-support.chat_us_only', '0')
+        ->default('linkrobins-support.chat_us_only', false)
         // Each group of sensitive topics is handed to a person unless switched off.
-        ->default('linkrobins-support.chat_sensitive_payments', '1')
-        ->default('linkrobins-support.chat_sensitive_security', '1')
-        ->default('linkrobins-support.chat_sensitive_account', '1')
-        ->serializeToForum('supportChatEnabled', 'linkrobins-support.chat_enabled', fn ($v) => (bool) $v)
-        ->serializeToForum('supportChatGuests', 'linkrobins-support.chat_guests', fn ($v) => (bool) $v)
-        ->serializeToForum('supportChatAi', 'linkrobins-support.chat_ai', fn ($v) => (bool) $v)
-        ->default('linkrobins-support.nav_in_sidebar',             '1')
-        ->default('linkrobins-support.nav_in_account_menu',        '1')
-        ->default('linkrobins-support.forum_nav_on_support_pages', '0')
-        // Only an absent value means "never set", so it takes the default.
-        // Anything stored is read for what it is: '' and '0' are both off.
-        ->serializeToForum('linkrobinsSupportNavInSidebar', 'linkrobins-support.nav_in_sidebar', fn ($value) => $value === null ? true : (bool) $value)
-        ->serializeToForum('linkrobinsSupportNavInAccountMenu', 'linkrobins-support.nav_in_account_menu', fn ($value) => $value === null ? true : (bool) $value)
-        ->serializeToForum('linkrobinsSupportForumNavOnSupportPages', 'linkrobins-support.forum_nav_on_support_pages', fn ($value) => (bool) $value)
+        ->default('linkrobins-support.chat_sensitive_payments', true)
+        ->default('linkrobins-support.chat_sensitive_security', true)
+        ->default('linkrobins-support.chat_sensitive_account', true)
+        ->serializeToForum('supportChatEnabled', 'linkrobins-support.chat_enabled', 'boolval')
+        ->serializeToForum('supportChatGuests', 'linkrobins-support.chat_guests', 'boolval')
+        ->serializeToForum('supportChatAi', 'linkrobins-support.chat_ai', 'boolval')
+        ->default('linkrobins-support.nav_in_sidebar',             true)
+        ->default('linkrobins-support.nav_in_account_menu',        true)
+        ->default('linkrobins-support.forum_nav_on_support_pages', false)
+        ->serializeToForum('linkrobinsSupportNavInSidebar', 'linkrobins-support.nav_in_sidebar', 'boolval')
+        ->serializeToForum('linkrobinsSupportNavInAccountMenu', 'linkrobins-support.nav_in_account_menu', 'boolval')
+        ->serializeToForum('linkrobinsSupportForumNavOnSupportPages', 'linkrobins-support.forum_nav_on_support_pages', 'boolval')
         ->default('linkrobins-support.appeal_limit_per_window',    '3')
         ->default('linkrobins-support.appeal_window_days',         '30')
         ->default('linkrobins-support.appeal_max_concurrent_open', '1')

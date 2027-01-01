@@ -254,7 +254,6 @@ export default class SupportAdminPage extends ExtensionPage {
             type: 'boolean',
             label: label('sensitive_' + group),
             help: label('sensitive_' + group + '_help'),
-            default: '1',
           })
         )}
         {field('sensitive_extra', 'textarea', { help: label('sensitive_extra_help') })}
@@ -440,19 +439,16 @@ export default class SupportAdminPage extends ExtensionPage {
         setting: 'linkrobins-support.nav_in_sidebar',
         labelKey: 'linkrobins-support.admin.navigation.in_sidebar',
         helpKey: 'linkrobins-support.admin.navigation.in_sidebar_help',
-        default: '1',
       },
       {
         setting: 'linkrobins-support.nav_in_account_menu',
         labelKey: 'linkrobins-support.admin.navigation.in_account_menu',
         helpKey: 'linkrobins-support.admin.navigation.in_account_menu_help',
-        default: '1',
       },
       {
         setting: 'linkrobins-support.forum_nav_on_support_pages',
         labelKey: 'linkrobins-support.admin.navigation.forum_nav',
         helpKey: 'linkrobins-support.admin.navigation.forum_nav_help',
-        default: '0',
       },
     ];
 
@@ -465,7 +461,6 @@ export default class SupportAdminPage extends ExtensionPage {
             label: app.translator.trans(s.labelKey),
             help: app.translator.trans(s.helpKey),
             type: 'bool',
-            default: s.default,
           })
         )}
         <div className="Form-group Form-controls">{this.submitButton()}</div>
