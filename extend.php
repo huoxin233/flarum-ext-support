@@ -3,7 +3,6 @@
 use Flarum\Api\Serializer\ForumSerializer;
 use Flarum\Api\Serializer\UserSerializer;
 use Flarum\Extend;
-use Flarum\Settings\Event\Serializing;
 use Flarum\User\Event\Saving as UserSaving;
 use Flarum\User\Filter\UserFilterer;
 use Flarum\User\User;
@@ -196,15 +195,6 @@ return [
         }),
 
     (new Extend\Event())
-        ->listen(Serializing::class, function (Serializing $event) {
-            if (in_array($event->key, [
-                'linkrobins-support.nav_in_sidebar',
-                'linkrobins-support.nav_in_account_menu',
-                'linkrobins-support.forum_nav_on_support_pages',
-            ], true)) {
-                $event->value = $event->value === '' || $event->value === '0' ? '0' : '1';
-            }
-        })
         ->listen(UserSaving::class, SaveUserAppealBan::class)
         ->listen(TicketStatusChanged::class, RecordStatusChangeTimeline::class)
         ->listen(TicketStatusChanged::class, NotifyTicketTypeStatusChange::class)
@@ -212,12 +202,12 @@ return [
         ->listen(TicketDecided::class, NotifyTicketTypeDecision::class),
 
     (new Extend\Settings())
-        ->default('linkrobins-support.nav_in_sidebar',             '1')
-        ->default('linkrobins-support.nav_in_account_menu',        '1')
-        ->default('linkrobins-support.forum_nav_on_support_pages', '0')
-        ->serializeToForum('linkrobinsSupportNavInSidebar', 'linkrobins-support.nav_in_sidebar', fn ($value) => $value === null ? true : (bool) $value)
-        ->serializeToForum('linkrobinsSupportNavInAccountMenu', 'linkrobins-support.nav_in_account_menu', fn ($value) => $value === null ? true : (bool) $value)
-        ->serializeToForum('linkrobinsSupportForumNavOnSupportPages', 'linkrobins-support.forum_nav_on_support_pages', fn ($value) => (bool) $value)
+        ->default('linkrobins-support.nav_in_sidebar',             true)
+        ->default('linkrobins-support.nav_in_account_menu',        true)
+        ->default('linkrobins-support.forum_nav_on_support_pages', false)
+        ->serializeToForum('linkrobinsSupportNavInSidebar', 'linkrobins-support.nav_in_sidebar', 'boolval')
+        ->serializeToForum('linkrobinsSupportNavInAccountMenu', 'linkrobins-support.nav_in_account_menu', 'boolval')
+        ->serializeToForum('linkrobinsSupportForumNavOnSupportPages', 'linkrobins-support.forum_nav_on_support_pages', 'boolval')
         ->default('linkrobins-support.appeal_limit_per_window',    '3')
         ->default('linkrobins-support.appeal_window_days',         '30')
         ->default('linkrobins-support.appeal_max_concurrent_open', '1')
